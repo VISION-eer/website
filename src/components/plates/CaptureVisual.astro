@@ -1,0 +1,204 @@
+---
+/**
+ * CaptureKit plate: a phone sweeping a room, the floor filling in as coverage.
+ *
+ * Everything here is projected from a real floor plane, which is the only way the picture
+ * holds together: the lit cells are not a decorative blob, they are exactly the cells whose
+ * centre falls inside the camera's sweep, tested in floor coordinates. The grid, the room
+ * box, the view cone and the phone all come out of the same projection, so the geometry
+ * agrees with itself. Decorative, deterministic, and free of network cost.
+ */
+
+/** Floor coordinates: `u` across, `v` away from the viewer, `h` up. One unit is one unit. */
+const VP = { x: 240, y: 110 };
+/** Screen y of the floor at v = 0, below the frame so the floor bleeds off the bottom. */
+const BASE = 342;
+/** How fast depth compresses toward the horizon. */
+const DEPTH = 0.3;
+/** Floor units to pixels at v = 0. */
+const S = 60;
+
+const shrink = (v: number) => 1 / (1 + v * DEPTH);
+
+const proj = (u: number, v: number, h = 0): [number, number] => {
+  const k = shrink(v);
+  return [VP.x + u * S * k, VP.y + (BASE - VP.y) * k - h * S * k];
+};
+
+const pt = ([x, y]: [number, number]) => `${x.toFixed(1)},${y.toFixed(1)}`;
+const poly = (ps: Array<[number, number]>) => ps.map(pt).join(' ');
+
+/** The room: 12 units wide, 12 deep, 3 high. */
+const U = { min: -6, max: 6 };
+const V = { min: 0, max: 12 };
+const WALL = 3;
+const STEP = 1.5;
+
+const us = Array.from({ length: (U.max - U.min) / STEP + 1 }, (_, i) => U.min + i * STEP);
+const vs = Array.from({ length: (V.max - V.min) / STEP + 1 }, (_, i) => V.min + i * STEP);
+
+/** Where the phone is standing, and the arc it has swept through. */
+const CAM = { u: -2.4, v: 1 };
+const SWEEP = { from: -28, to: 58, reach: 12 };
+/** Where it is pointed right now. */
+const AIM = { at: 15, half: 13 };
+
+const DEG = Math.PI / 180;
+
+/** A cell is covered if its centre is in front of the camera and inside the swept arc. */
+const covered = (u: number, v: number) => {
+  const [du, dv] = [u - CAM.u, v - CAM.v];
+  if (dv <= 0.2) return null;
+  if (Math.hypot(du, dv) > SWEEP.reach) return null;
+  const angle = Math.atan2(du, dv) / DEG;
+  return angle >= SWEEP.from && angle <= SWEEP.to ? angle : null;
+};
+
+type Cell = { points: string; angle: number; mid: [number, number] };
+const seen: Cell[] = [];
+const unseen: Cell[] = [];
+
+for (const u of us.slice(0, -1)) {
+  for (const v of vs.slice(0, -1)) {
+    const angle = covered(u + STEP / 2, v + STEP / 2);
+    const cell: Cell = {
+      points: poly([proj(u, v), proj(u + STEP, v), proj(u + STEP, v + STEP), proj(u, v + STEP)]),
+      angle: angle ?? 0,
+      mid: proj(u + STEP / 2, v + STEP / 2),
+    };
+    (angle === null ? unseen : seen).push(cell);
+  }
+}
+
+// Light the floor left to right, so the hover reveal reads as the sweep that produced it.
+seen.sort((a, b) => a.angle - b.angle);
+
+/**
+ * Two gaps to flag. Chosen from the cells the sweep genuinely missed — picking the
+ * leftmost and rightmost that sit well inside the frame, rather than hard-coding
+ * squares that might land under the cone.
+ */
+const flaggable = unseen
+  .filter(({ mid: [x, y] }) => x > 96 && x < 384 && y > 158 && y < 302)
+  .sort((a, b) => a.mid[0] - b.mid[0]);
+const gaps = flaggable.length >= 2 ? [flaggable[0], flaggable[flaggable.length - 1]] : flaggable;
+
+/** The camera's current field of view, projected onto the floor it is pointed at. */
+const cone = poly([
+  proj(CAM.u, CAM.v),
+  ...Array.from({ length: 9 }, (_, i) => {
+    const a = (AIM.at - AIM.half + (i * AIM.half * 2) / 8) * DEG;
+    return proj(CAM.u + SWEEP.reach * Math.sin(a), CAM.v + SWEEP.reach * Math.cos(a));
+  }),
+]);
+
+const phone = proj(CAM.u, CAM.v);
+---
+
+<svg class="ck" viewBox="0 0 480 320">
+  <defs>
+    <radialGradient id="ck-glow" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="currentColor" stop-opacity="0.11" />
+      <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ck-cone" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="currentColor" stop-opacity="0.26" />
+      <stop offset="1" stop-color="currentColor" stop-opacity="0.03" />
+    </linearGradient>
+  </defs>
+
+  <rect width="480" height="320" fill="url(#ck-glow)" />
+
+  <!-- the room: a back wall standing on the far edge of the floor, and the two side walls
+       running back to it. Same projection as the floor, so it sits on it. -->
+  <g fill="none" stroke="currentColor" stroke-opacity="0.2">
+    <polygon points={poly([
+      proj(U.min, V.max), proj(U.max, V.max),
+      proj(U.max, V.max, WALL), proj(U.min, V.max, WALL),
+    ])} />
+    <path d={`M${pt(proj(U.min, V.min, WALL))} L${pt(proj(U.min, V.max, WALL))}`} />
+    <path d={`M${pt(proj(U.max, V.min, WALL))} L${pt(proj(U.max, V.max, WALL))}`} />
+  </g>
+
+  <!-- floor the camera has covered -->
+  <g class="ck__seen" fill="currentColor" fill-opacity="0.13">
+    {seen.map((c, i) => <polygon class="ck__cell" style={`--i:${i}`} points={c.points} />)}
+  </g>
+
+  <!-- the floor grid itself -->
+  <g stroke="currentColor" stroke-opacity="0.17" fill="none">
+    {us.map((u) => <path d={`M${pt(proj(u, V.min))} L${pt(proj(u, V.max))}`} />)}
+    {vs.map((v) => <path d={`M${pt(proj(U.min, v))} L${pt(proj(U.max, v))}`} />)}
+  </g>
+
+  <!-- where it is looking now -->
+  <polygon class="ck__cone" points={cone} fill="url(#ck-cone)" stroke="currentColor"
+    stroke-opacity="0.34" />
+
+  <!-- the phone, standing on the floor at the apex of that cone -->
+  <g transform={`translate(${phone[0].toFixed(1)} ${phone[1].toFixed(1)}) rotate(-16)`}>
+    <rect x="-13" y="-30" width="26" height="44" rx="5"
+      fill="var(--ink)" fill-opacity="0.82" stroke="currentColor" stroke-opacity="0.6" />
+    <circle cx="0" cy="-20" r="3.2" fill="none" stroke="currentColor" stroke-opacity="0.6" />
+    <line x1="-7" y1="7" x2="7" y2="7" stroke="currentColor" stroke-opacity="0.32" />
+  </g>
+
+  <!-- the one orange thing: floor nobody has pointed a camera at yet -->
+  <g class="ck__gaps" fill="none" stroke="var(--accent)" stroke-width="1.5">
+    {gaps.map((c, i) => <polygon class="ck__gap" style={`--i:${i}`} points={c.points} />)}
+  </g>
+</svg>
+
+<style>
+  .ck {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* At rest the floor is simply covered — that is the finished state, and it has to read
+     without a pointer, because a touch screen never hovers. */
+  .ck__gap {
+    animation: ck-flag 3.4s var(--ease) infinite alternate;
+    animation-delay: calc(var(--i) * -1.7s);
+  }
+  @keyframes ck-flag {
+    from { stroke-opacity: 0.45; }
+    to { stroke-opacity: 1; }
+  }
+
+  /* On hover it replays how that coverage was earned: cells light left to right in the
+     order the sweep reached them, then the two gaps it never managed call themselves out. */
+  @media (hover: hover) {
+    .ck:hover .ck__cell {
+      animation: ck-light 0.5s var(--ease) backwards;
+      animation-delay: calc(var(--i) * 26ms);
+    }
+    .ck:hover .ck__gap {
+      animation: ck-miss 0.6s var(--ease) 1.1s backwards;
+    }
+    .ck:hover .ck__cone {
+      animation: ck-look 1.7s var(--ease);
+    }
+  }
+  @keyframes ck-light {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes ck-miss {
+    0% { stroke-opacity: 0; }
+    40% { stroke-opacity: 1; }
+    100% { stroke-opacity: 1; }
+  }
+  @keyframes ck-look {
+    0%, 55% { opacity: 0.25; }
+    100% { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ck__gap,
+    .ck:hover .ck__cell,
+    .ck:hover .ck__gap,
+    .ck:hover .ck__cone { animation: none; }
+  }
+</style>

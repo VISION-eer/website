@@ -7,6 +7,7 @@ import Viewer from '../components/Viewer.astro';
 import ArrowLink from '../components/ArrowLink.astro';
 import CircleArrow from '../components/CircleArrow.astro';
 import Pill from '../components/Pill.astro';
+import ProjectPlate from '../components/ProjectPlate.astro';
 import { pipeline, results, limitations, demoScan, droneRoadmap, systemParts } from '../data/site';
 import { withBase } from '../lib/url';
 ---
@@ -69,39 +70,8 @@ import { withBase } from '../lib/url';
       </div>
 
       <ol class="projects">
-        {systemParts.map((p) => (
-          <li class="proj reveal">
-            <div class="proj__bar">
-              <span class="mono proj__n">{p.n}</span>
-              <span class="proj__rule" aria-hidden="true"></span>
-              <span class="mono proj__state">{p.status}</span>
-            </div>
-
-            <div class="proj__grid">
-              <div class="proj__id">
-                <h3 class="proj__t">{p.title}</h3>
-                <p class="proj__sub">{p.sub}</p>
-                <ul class="proj__tags">
-                  {p.disciplines.map((d) => <li>{d}</li>)}
-                </ul>
-              </div>
-
-              <div class="proj__main">
-                <p class="proj__body">{p.body}</p>
-                <ul class="proj__bul">
-                  {p.bullets.map((b) => <li>{b}</li>)}
-                </ul>
-              </div>
-
-              <div class="proj__aside">
-                <p class="label">Known limits</p>
-                <p class="proj__honest">{p.honest}</p>
-                {'href' in p && p.href && (
-                  <div class="proj__link"><ArrowLink href={p.href} label="Read the design" /></div>
-                )}
-              </div>
-            </div>
-          </li>
+        {systemParts.map((p, i) => (
+          <ProjectPlate part={p} visual={i % 2 === 0 ? 'right' : 'left'} class="reveal" />
         ))}
       </ol>
 
@@ -374,84 +344,8 @@ import { withBase } from '../lib/url';
   }
 
   /* ---- projects ----
-     Full-width rows, not cards side by side: each project gets room to be read as a piece of
-     work, with its index, name, disciplines, substance and limits in fixed positions. */
+     Layout, borders and type live in ProjectPlate.astro; the page only stacks them. */
   .projects { display: grid; }
-
-  .proj { padding-block: var(--s-6); border-top: var(--hair) solid var(--rule); }
-  .proj:last-child { border-bottom: var(--hair) solid var(--rule); }
-
-  .proj__bar {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-    margin-bottom: var(--s-5);
-  }
-  .proj__n { color: var(--accent); font-size: var(--fs-body); }
-  .proj__rule { flex: 1; height: var(--hair); background: var(--rule); }
-  .proj__state { color: var(--text-mute); text-align: right; }
-
-  .proj__grid { display: grid; gap: var(--s-5); }
-  @media (min-width: 64rem) {
-    .proj__grid {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.9fr);
-      gap: var(--s-7);
-      align-items: start;
-    }
-  }
-
-  .proj__t {
-    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-    font-weight: var(--w-thin);
-    letter-spacing: var(--ls-hero);
-    line-height: 1.02;
-  }
-  .proj__sub {
-    margin-top: var(--s-2);
-    font-size: var(--fs-small);
-    font-weight: var(--w-light);
-    color: var(--text-dim);
-  }
-  .proj__tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
-  .proj__tags li {
-    padding: 0.2rem 0.55rem;
-    border: var(--hair) solid var(--gray-300);
-    border-radius: var(--r-pill);
-    font-size: var(--fs-tiny);
-    letter-spacing: 0.04em;
-    color: var(--text-mute);
-    line-height: 1.5;
-  }
-
-  .proj__body { font-size: var(--fs-body); font-weight: var(--w-light); color: var(--text-dim); }
-  .proj__bul { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
-  .proj__bul li {
-    position: relative;
-    padding-left: var(--s-4);
-    font-size: var(--fs-small);
-    font-weight: var(--w-light);
-    color: var(--text-dim);
-  }
-  .proj__bul li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.68em;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--gray-400);
-  }
-
-  .proj__aside :global(.label) { display: block; margin-bottom: var(--s-2); }
-  .proj__honest {
-    font-size: var(--fs-small);
-    font-weight: var(--w-light);
-    color: var(--text-dim);
-    padding-left: var(--s-3);
-    border-left: 2px solid var(--accent);
-  }
-  .proj__link { margin-top: var(--s-4); }
 
   .projects__after {
     max-width: 44rem;

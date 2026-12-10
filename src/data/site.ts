@@ -254,14 +254,12 @@ export const systemParts = [
     disciplines: ['C++20 core', 'Kotlin / ARCore', 'Swift / ARKit', 'On-device ML'],
     status: 'Device-tested, guidance off by default',
     body:
-      'Native iOS and Android over one shared C++ core. It builds a live map of the room while ' +
-      'you scan, works out which surfaces it has genuinely seen, and guides you to the gaps. ' +
-      'Ends by sealing everything into a hashed, validated Scan Bundle.',
+      'Native iOS and Android over one shared C++ core. It maps the room as you scan and ' +
+      'guides you to the surfaces it has not seen.',
     bullets: [
-      'Phone camera only — no LiDAR required',
-      'Plane, surface, opening and object detection on-device',
-      'Deterministic planner; no language model in the real-time loop',
-      'Resumable upload, server-side verification',
+      'Phone camera only, no LiDAR',
+      'On-device detection, deterministic planner',
+      'Hashed, resumable bundle upload',
     ],
     honest:
       'Phases 0–8 complete, 9–11 mostly, Android only. iOS compiles in CI and has never run on a ' +
@@ -275,14 +273,12 @@ export const systemParts = [
     disciplines: ['Python', 'COLMAP', 'OpenMVS', 'Open3D', 'gsplat'],
     status: 'Phases 0–10 implemented, CPU-verified',
     body:
-      'Two independent halves. Spatial understanding turns a capture into a metric, ' +
-      'gravity-aligned SpatialMap: refined poses, depth, a fused cloud, planes and the room ' +
-      'shell. Reconstruction turns that into a dense cloud, a textured mesh and a splat.',
+      'Two independent halves. One turns a capture into a metric, gravity-aligned map of the ' +
+      'room; the other turns that into a dense cloud, a textured mesh and a splat.',
     bullets: [
-      'COLMAP pose refinement with phone poses as a prior, not truth',
-      'Sensor, multi-view-stereo or monocular depth, then TSDF fusion',
-      'Plane fitting to recover floor, ceiling and walls',
-      'A quality gate that emits anchored rescan regions',
+      'COLMAP poses, phone poses as prior',
+      'Sensor, MVS or mono depth, then fusion',
+      'Plane fitting: floor, ceiling, walls',
     ],
     honest:
       'Everything runs on CPU except splat training, which needs CUDA and has never executed on ' +
@@ -297,14 +293,12 @@ export const systemParts = [
     disciplines: ['Visual-inertial odometry', 'Path planning', 'PX4 / MAVLink', 'Simulation'],
     status: 'Not built — design only',
     body:
-      'The planner inside CaptureKit already decides where the camera should go next. Replace ' +
-      'the step that says it out loud to a person with a flight controller, and the scan flies ' +
-      'itself. The backend cannot tell the difference.',
+      'The planner inside CaptureKit already decides where the camera goes next. Swap the ' +
+      'step that speaks to a person for a flight controller and the scan flies itself.',
     bullets: [
-      'Reuses the coverage map, next-best-view scoring and navigation grid',
-      'Adds on-board odometry, 3D obstacle avoidance and flight control',
-      'Stop-and-stare capture: hover, settle, shoot',
-      'Starts in simulation, then a wheeled rover — no drone needed for either',
+      'Reuses coverage map and next-best-view scoring',
+      'Adds odometry, 3D avoidance, flight control',
+      'Stop-and-stare: hover, settle, shoot',
     ],
     honest:
       'No hardware, no flight code, no simulation yet. Everything on the roadmap page is a ' +

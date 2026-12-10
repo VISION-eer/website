@@ -1,0 +1,147 @@
+---
+/**
+ * RoomScan Recon plate: one room, drawn twice — a fused point cloud on the left that
+ * resolves into a wireframe mesh on the right.
+ *
+ * Both halves sample the *same* five surfaces, so the two representations line up and the
+ * plate reads as a transformation rather than two unrelated graphics. Deterministic: the
+ * generator is seeded, so the markup is byte-stable across builds.
+ */
+
+type Pt = readonly [number, number];
+type Quad = readonly [Pt, Pt, Pt, Pt];
+
+/**
+ * One-point perspective room: an outer frame, a back wall, and the four surfaces between.
+ *
+ * `biasU`/`biasV` push samples toward the 0 end of that axis. Only the left of the frame
+ * shows cloud, so weighting the samples that way buys density where it is visible instead
+ * of emitting hundreds of circles the mask immediately throws away.
+ */
+const surfaces: ReadonlyArray<{
+  quad: Quad;
+  cols: number;
+  rows: number;
+  points: number;
+  biasU?: number;
+  biasV?: number;
+}> = [
+  // floor — the surface the pipeline cares most about, so it gets the most samples
+  { quad: [[20, 300], [460, 300], [330, 230], [150, 230]], cols: 4, rows: 2, points: 280, biasU: 1.7 },
+  { quad: [[20, 20], [460, 20], [330, 110], [150, 110]], cols: 4, rows: 2, points: 155, biasU: 1.7 },
+  { quad: [[20, 20], [20, 300], [150, 230], [150, 110]], cols: 2, rows: 2, points: 155, biasV: 1.8 },
+  { quad: [[460, 20], [460, 300], [330, 230], [330, 110]], cols: 2, rows: 2, points: 45 },
+  { quad: [[150, 110], [330, 110], [330, 230], [150, 230]], cols: 3, rows: 2, points: 190, biasU: 1.5 },
+];
+
+const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+/** Bilinear sample of a quad: p0->p1 is the near edge, p3->p2 the far one. */
+const at = (q: Quad, u: number, v: number): Pt => lerp(lerp(q[0], q[1], u), lerp(q[3], q[2], u), v);
+
+// Seeded LCG — same approach as FilmStrip, for the same reason: stable output.
+let seed = 167404;
+const rnd = () => {
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  return seed / 4294967296;
+};
+
+const cloud = surfaces.flatMap(({ quad, points, biasU = 1, biasV = 1 }) =>
+  Array.from({ length: points }, () => {
+    const [x, y] = at(quad, rnd() ** biasU, rnd() ** biasV);
+    return { x, y, r: 0.6 + rnd() * 1.1, o: 0.34 + rnd() * 0.64 };
+  })
+);
+
+/** Every quad of every surface, split on the diagonal — a mesh is triangles, so draw triangles. */
+const tris = surfaces.flatMap(({ quad, cols, rows }) =>
+  Array.from({ length: cols * rows }, (_, i) => {
+    const [cx, cy] = [i % cols, Math.floor(i / cols)];
+    const corner = (du: number, dv: number) => at(quad, (cx + du) / cols, (cy + dv) / rows);
+    const [a, b, c, d] = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)];
+    const fmt = (ps: Pt[]) => ps.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    return [fmt([a, b, c]), fmt([a, c, d])];
+  }).flat()
+);
+---
+
+<svg class="rc" viewBox="0 0 480 320">
+  <defs>
+    <radialGradient id="rc-glow" cx="0.5" cy="0.5" r="0.66">
+      <stop offset="0" stop-color="currentColor" stop-opacity="0.1" />
+      <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- The two masks are mirror images, so points hand over to triangles at one seam. -->
+    <linearGradient id="rc-fade-cloud" x1="0" x2="1">
+      <stop offset="0.3" stop-color="white" stop-opacity="1" />
+      <stop offset="0.66" stop-color="white" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="rc-fade-mesh" x1="0" x2="1">
+      <stop offset="0.34" stop-color="white" stop-opacity="0" />
+      <stop offset="0.72" stop-color="white" stop-opacity="1" />
+    </linearGradient>
+    <mask id="rc-mask-cloud">
+      <rect class="rc__wipe" width="480" height="320" fill="url(#rc-fade-cloud)" />
+    </mask>
+    <mask id="rc-mask-mesh">
+      <rect class="rc__wipe" width="480" height="320" fill="url(#rc-fade-mesh)" />
+    </mask>
+  </defs>
+
+  <rect width="480" height="320" fill="url(#rc-glow)" />
+
+  <!-- the room, as the cloud sees it -->
+  <g fill="currentColor" mask="url(#rc-mask-cloud)">
+    {cloud.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(2)} fill-opacity={p.o.toFixed(2)} />)}
+  </g>
+
+  <!-- the same room, meshed -->
+  <g fill="none" stroke="currentColor" stroke-opacity="0.44" stroke-width="0.8" mask="url(#rc-mask-mesh)">
+    {tris.map((points) => <polygon points={points} />)}
+  </g>
+
+  <!-- the fitted room shell: floor, ceiling and the back wall edges -->
+  <g fill="none" stroke="currentColor" stroke-opacity="0.5">
+    <rect x="150" y="110" width="180" height="120" />
+    <path d="M20 20 L150 110 M460 20 L330 110 M20 300 L150 230 M460 300 L330 230" />
+  </g>
+
+  <!-- the one orange thing: the leading edge, where points become surface -->
+  <g fill="var(--accent)" class="rc__edge">
+    <circle cx="238" cy="126" r="3.4" />
+    <circle cx="252" cy="212" r="2.8" fill-opacity="0.85" />
+    <circle cx="228" cy="268" r="2.3" fill-opacity="0.65" />
+  </g>
+</svg>
+
+<style>
+  .rc {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* At rest the seam sits mid-frame: half cloud, half mesh, which is the whole claim.
+     On hover it runs the conversion across the room and back, and the orange leading edge
+     travels with it because it is driven by the same keyframes. */
+  .rc__wipe,
+  .rc__edge {
+    transform-box: view-box;
+  }
+
+  @media (hover: hover) {
+    .rc:hover .rc__wipe,
+    .rc:hover .rc__edge {
+      animation: rc-sweep 3.4s var(--ease) infinite alternate;
+    }
+  }
+  @keyframes rc-sweep {
+    from { transform: translateX(-104px); }
+    to { transform: translateX(96px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rc:hover .rc__wipe,
+    .rc:hover .rc__edge { animation: none; }
+  }
+</style>

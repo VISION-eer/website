@@ -1,0 +1,227 @@
+---
+/**
+ * One project, as a plate: a dark technical panel beside a short, compact column of text.
+ *
+ * The panel side alternates down the section — three identical rows is what made the old
+ * markup read as a specification dump rather than a piece of work. Layout is driven by grid
+ * areas rather than DOM order, so the picture can lead on mobile while the heading still
+ * comes first in the document.
+ */
+import type { systemParts } from '../data/site';
+import ArrowLink from './ArrowLink.astro';
+import CaptureVisual from './plates/CaptureVisual.astro';
+import ReconVisual from './plates/ReconVisual.astro';
+import FlightVisual from './plates/FlightVisual.astro';
+
+type Part = (typeof systemParts)[number];
+
+interface Props {
+  part: Part;
+  /** Which side the dark panel sits on at desktop width. */
+  visual?: 'left' | 'right';
+  class?: string;
+}
+
+const { part, visual = 'right', class: className } = Astro.props;
+
+const Visual =
+  part.id === 'capturekit' ? CaptureVisual : part.id === 'recon' ? ReconVisual : FlightVisual;
+
+// Only GuideFlight has a page of its own to link to.
+const href = 'href' in part ? part.href : undefined;
+---
+
+<li class:list={['plate', className]} data-visual={visual}>
+  <div class="plate__bar">
+    <span class="mono plate__n">{part.n}</span>
+    <span class="plate__rule" aria-hidden="true"></span>
+    <span class="mono plate__status">{part.status}</span>
+  </div>
+
+  <div class="plate__body">
+    <div class="plate__text">
+      <h3 class="plate__title">{part.title}</h3>
+      <p class="plate__sub">{part.sub}</p>
+      <p class="plate__lede">{part.body}</p>
+
+      <ul class="plate__caps">
+        {part.bullets.map((b) => <li class="mono">{b}</li>)}
+      </ul>
+
+      <div class="plate__limits">
+        <p class="label">Known limits</p>
+        <p class="plate__honest">{part.honest}</p>
+      </div>
+
+      {href && (
+        <div class="plate__link">
+          <ArrowLink href={href} label="Read the design" />
+        </div>
+      )}
+    </div>
+
+    <figure class="plate__panel">
+      <div class="plate__frame" aria-hidden="true">
+        <Visual />
+      </div>
+      <figcaption class="plate__stack">
+        <span class="sr-only">Built with:</span>
+        {part.disciplines.map((d) => <span class="mono">{d}</span>)}
+      </figcaption>
+    </figure>
+  </div>
+</li>
+
+<style>
+  .plate {
+    padding-block: var(--s-7);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .plate:last-child {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+
+  /* ---- index bar ---- */
+  .plate__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+  /* Deliberately not orange. On this section orange means "unresolved" — the unseen floor,
+     the unflown waypoint, the known limits — and a decorative index number is none of those. */
+  .plate__n {
+    color: var(--text-mute);
+    font-size: var(--fs-body);
+  }
+  .plate__rule {
+    flex: 1;
+    height: var(--hair);
+    background: var(--rule);
+  }
+  .plate__status {
+    color: var(--text-mute);
+    text-align: right;
+  }
+
+  /* ---- layout ----
+     Picture first on small screens, alternating sides on large ones. */
+  .plate__body {
+    display: grid;
+    gap: var(--s-6);
+    grid-template-areas: 'visual' 'text';
+  }
+  .plate__text { grid-area: text; }
+  .plate__panel { grid-area: visual; }
+
+  @media (min-width: 64rem) {
+    .plate__body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'text visual';
+      gap: var(--s-8);
+      align-items: center;
+    }
+    .plate[data-visual='left'] .plate__body {
+      grid-template-areas: 'visual text';
+    }
+    .plate__panel { max-width: none; }
+  }
+
+  /* ---- text column ---- */
+  .plate__title {
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    font-weight: var(--w-thin);
+    letter-spacing: var(--ls-hero);
+    line-height: 1.02;
+  }
+  .plate__sub {
+    margin-top: var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .plate__lede {
+    max-width: var(--maxw-text);
+    margin-top: var(--s-5);
+    font-size: var(--fs-body);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  /* Chips, not bullets: four stacked bullet lines per project were most of the visual noise. */
+  .plate__caps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+  }
+  .plate__caps li {
+    padding: 0.3rem 0.6rem;
+    border: var(--hair) solid var(--gray-100);
+    border-radius: var(--r-sm);
+    background: var(--card);
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .plate__limits {
+    margin-top: var(--s-6);
+    max-width: var(--maxw-text);
+  }
+  .plate__limits :global(.label) {
+    display: block;
+    margin-bottom: var(--s-2);
+  }
+  .plate__honest {
+    padding-left: var(--s-3);
+    border-left: 2px solid var(--accent);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  .plate__link { margin-top: var(--s-5); }
+
+  /* ---- dark panel ---- */
+  .plate__panel {
+    display: grid;
+    align-content: start;
+    /* Stacked, the panel is the full column. Past roughly a tablet that makes a 3:2 picture
+       absurdly tall, so cap it until the two-column layout takes over and sizes it properly. */
+    max-width: 34rem;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: radial-gradient(ellipse 120% 86% at 50% 12%, var(--on-dark-raise), var(--ink) 72%);
+    color: var(--on-dark);
+  }
+  /* Matches the 480x320 viewBox of all three motifs exactly, so nothing is cropped and
+     nothing is letterboxed. */
+  .plate__frame {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+  /* Two lines' worth of room whether the disciplines wrap or not, so the three dark panels
+     end up exactly the same height as each other down the alternating column. */
+  .plate__stack {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-3) var(--s-5) var(--s-4);
+    min-height: calc(2 * 1.6 * var(--fs-tiny) + var(--s-3) + var(--s-4));
+    line-height: 1.6;
+    border-top: var(--hair) solid var(--on-dark-line);
+    color: var(--on-dark-dim);
+  }
+  /* Hairline separators between the disciplines, rather than another row of pills.
+     Matches only spans that follow a *visible* one, so the screen-reader label at the
+     front of the list does not produce a leading dash. */
+  .plate__stack span:not(.sr-only) ~ span::before {
+    content: '';
+    display: inline-block;
+    width: var(--s-3);
+    margin-right: var(--s-3);
+    border-top: var(--hair) solid var(--on-dark-line);
+    vertical-align: middle;
+  }
+</style>
