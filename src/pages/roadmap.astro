@@ -1,0 +1,350 @@
+---
+import Base from '../layouts/Base.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import Pill from '../components/Pill.astro';
+import { droneRoadmap, droneReuse, droneAdditions } from '../data/site';
+---
+
+<Base
+  title="Roadmap — autonomous capture"
+  description="GuideFlight: a drone that flies itself through a space and produces the same scan bundle a person would. A design document, not a product — nothing here is built yet."
+>
+  <!-- banner: this is unbuilt, say so above the fold -->
+  <div class="banner">
+    <div class="wrap banner__inner">
+      <span class="banner__dot" aria-hidden="true"></span>
+      <p>
+        <strong>Future project &mdash; not built yet.</strong>
+        No hardware, no flight code, no simulation. This page is a design document.
+      </p>
+    </div>
+  </div>
+
+  <section class="section section--head">
+    <div class="wrap">
+      <p class="label">Project 03 &middot; GuideFlight</p>
+      <h1 class="h-display head">Autonomous<br />capture.</h1>
+      <p class="lede">
+        A small drone that flies itself through an indoor space, decides on its own where to look
+        next, and lands having produced the same scan a person would have produced by walking
+        &mdash; which the existing pipeline reconstructs with no changes at all.
+      </p>
+      <div class="head__links">
+        <ArrowLink href="#reuse" label="Why it is the next step" />
+        <ArrowLink href="#phases" label="The five phases" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== THE ARGUMENT ============== -->
+  <section id="reuse" class="section">
+    <div class="wrap">
+      <div class="panel reveal">
+        <p class="label">The argument</p>
+        <h2 class="h-heavy arg__title">One block <em>changes</em>.</h2>
+        <p class="col-text arg__text">
+          The handheld app already contains everything an autonomous scanner needs in order to
+          <em>decide</em>, and nothing it needs in order to <em>move</em>. It keeps a live map,
+          tracks which surfaces it has genuinely observed, scores candidate viewpoints by how much
+          new coverage they would buy against the cost of getting there, and sequences the whole
+          scan as a state machine.
+        </p>
+        <p class="col-text arg__text">
+          That planner currently ends in a sentence spoken to a person: <em>&ldquo;turn left and
+          look at the far corner.&rdquo;</em> <strong>Swap that one output stage for a flight
+          controller, and everything above it is unchanged.</strong> So is everything below it:
+          the backend cannot tell the difference between a bundle recorded by a hand and one
+          recorded by a propeller.
+        </p>
+      </div>
+
+      <div class="tbl reveal">
+        <div class="tbl__head">
+          <span class="label">Component</span>
+          <span class="label">What it does today</span>
+          <span class="label">What the drone uses it for</span>
+        </div>
+        {droneReuse.map(([a, b, c]) => (
+          <div class="tbl__row">
+            <span class="tbl__a">{a}</span>
+            <span class="tbl__b">{b}</span>
+            <span class="tbl__c">{c}</span>
+          </div>
+        ))}
+      </div>
+
+      <p class="aside reveal">
+        There is a second reason, and it is less flattering. The first real guided walk with a
+        human failed badly: the app issued sixteen prompts a minute and the room still finished at
+        single-digit coverage. A machine executes the plan exactly &mdash; which, for the first
+        time, would make the planner itself measurable rather than tangled up with whether a
+        person followed instructions.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============== WHAT HAS TO BE ADDED ============== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label label--accent">The hard part</p>
+          <h2 class="h2">What has to be built</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          The reuse argument is real, but it covers the thinking, not the flying. Six problems
+          stand between the planner and a drone, and none of them are small.
+        </p>
+      </div>
+
+      <ul class="adds">
+        {droneAdditions.map(([t, b], i) => (
+          <li class="add reveal">
+            <span class="mono add__n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="add__t">{t}</h3>
+              <p class="add__b">{b}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============== PHASES ============== -->
+  <section id="phases" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label">Roadmap</p>
+          <h2 class="h2">Five phases, measured one at a time</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          The same rule as the rest of the project: one phase, one acceptance number, no claiming
+          a phase is done without evidence. Note that the first two need no drone at all.
+        </p>
+      </div>
+
+      <ol class="phases">
+        {droneRoadmap.map((p) => (
+          <li class="phase reveal">
+            <div class="phase__top">
+              <span class="mono phase__id">{p.phase}</span>
+              <h3 class="phase__t">{p.title}</h3>
+              {p.status === 'next'
+                ? <Pill label="Start here" selected />
+                : <Pill label="Planned" />}
+            </div>
+            <p class="phase__b">{p.body}</p>
+            <p class="phase__a"><span class="label">Done when</span>{p.acceptance}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============== SAFETY ============== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="tri reveal">
+        <h2 class="h2">Safety<br />and law</h2>
+        <div class="col-text">
+          <p>
+            An autonomous flying camera indoors is a safety-critical system, and treating it as a
+            weekend project is how people get hurt. Hardware kill switch, a geofenced flight
+            volume, conservative clearance margins, and land-on-any-fault are requirements, not
+            features.
+          </p>
+          <p>
+            First flights happen inside a net or on a tether. Operation is restricted to empty
+            spaces with a visible operator present throughout.
+          </p>
+          <p>
+            <strong>Rules vary by country</strong> and indoor flight is not automatically exempt.
+            Sub-250&nbsp;g classes have their own requirements in India, the EU and the US. The
+            applicable regime has to be confirmed before any flight outside an enclosure.
+          </p>
+        </div>
+        <div class="prior">
+          <p class="label">On prior art</p>
+          <p class="prior__b">
+            Autonomous indoor inspection drones already exist, and next-best-view planning is an
+            established research area. Any claim here is narrow: coverage-driven indoor capture
+            where the flight objective is <em>downstream reconstruction quality</em>, driven by the
+            same deterministic planner as the handheld app, over the same open scan format.
+          </p>
+          <p class="prior__b">
+            That phrasing survives a prior-art search or it does not get written. &ldquo;First in
+            the world&rdquo; does not appear on this site.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="panel cta reveal">
+        <div>
+          <h2 class="h-heavy">Start at <em>D0</em></h2>
+          <p class="col-text cta__text">
+            Simulation needs no hardware, no licence and no airspace &mdash; and it is the
+            cheapest honest way to find out whether the reuse argument on this page actually
+            holds.
+          </p>
+          <div class="cta__links">
+            <ArrowLink href="/#pipeline" label="See the pipeline it would feed" onDark />
+            <ArrowLink href="/about" label="About the project" onDark />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .banner {
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+  .banner__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding-block: var(--s-3);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--on-dark-dim);
+  }
+  .banner__inner strong { color: var(--on-dark); font-weight: var(--w-medium); }
+  .banner__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+
+  .head { margin-block: var(--s-4) var(--s-6); }
+  .lede {
+    max-width: 38rem;
+    font-size: 1.0625rem;
+    font-weight: var(--w-light);
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .head__links { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-6); }
+
+  .sec-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-7); }
+  @media (min-width: 60rem) {
+    .sec-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: var(--s-7); }
+  }
+  .sec-head__note { font-size: var(--fs-small); }
+
+  .arg__title { margin-block: var(--s-3) var(--s-5); }
+  .arg__text { max-width: 40rem; }
+  .arg__text + .arg__text { margin-top: var(--s-4); }
+  .arg__text em { font-style: italic; }
+
+  /* ---- reuse table ---- */
+  .tbl { margin-top: var(--s-7); border-top: var(--hair) solid var(--rule); }
+  .tbl__head { display: none; }
+  @media (min-width: 60rem) {
+    .tbl__head,
+    .tbl__row {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+    .tbl__head { padding-block: var(--s-3); border-bottom: var(--hair) solid var(--rule); }
+  }
+  .tbl__row {
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule);
+    display: grid;
+    gap: var(--s-1);
+  }
+  .tbl__a { font-weight: var(--w-medium); letter-spacing: var(--ls-tight); }
+  .tbl__b,
+  .tbl__c { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+  .tbl__c { color: var(--ink); }
+
+  .aside {
+    margin-top: var(--s-7);
+    max-width: 42rem;
+    padding-left: var(--s-4);
+    border-left: 2px solid var(--accent);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  /* ---- additions ---- */
+  .adds { border-top: var(--hair) solid var(--rule); }
+  .add {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .add__n { color: var(--text-mute); padding-top: 0.35em; }
+  .add__t { font-size: 1.0625rem; font-weight: var(--w-normal); letter-spacing: var(--ls-tight); }
+  .add__b {
+    margin-top: var(--s-2);
+    max-width: 42rem;
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  /* ---- phases ---- */
+  .phases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: var(--s-4);
+  }
+  .phase {
+    background: var(--card);
+    border-radius: var(--r-lg);
+    padding: var(--s-5);
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .phase__top { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+  .phase__id { color: var(--accent); }
+  .phase__t {
+    font-size: 1.0625rem;
+    font-weight: var(--w-normal);
+    letter-spacing: var(--ls-tight);
+    margin-right: auto;
+  }
+  .phase__b { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+  .phase__a {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--ink);
+    padding-top: var(--s-3);
+    border-top: var(--hair) solid var(--gray-100);
+  }
+  .phase__a :global(.label) { display: block; margin-bottom: var(--s-1); }
+
+  /* ---- safety ---- */
+  .prior {
+    background: var(--card);
+    border-radius: var(--r-lg);
+    padding: var(--s-5);
+  }
+  .prior__b {
+    margin-top: var(--s-3);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .prior__b em { font-style: italic; color: var(--ink); }
+
+  .cta__text { margin-top: var(--s-4); max-width: 32rem; }
+  .cta__links { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-5); }
+</style>

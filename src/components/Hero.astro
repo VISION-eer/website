@@ -1,0 +1,189 @@
+---
+import { heroStats, demoScan } from '../data/site';
+---
+
+<section class="hero">
+  <span class="side-label">Computer Vision / {demoScan.date.slice(0, 4)}</span>
+
+  <div class="wrap hero__wrap">
+    <!-- The 3D object sits behind the headline and interlocks with it. -->
+    <div class="hero__stage" aria-hidden="true">
+      <canvas data-hero-canvas></canvas>
+    </div>
+
+    <div class="hero__content">
+      <p class="label hero__kicker">
+        <span class="hero__dot"></span>OpenCV &middot; Photogrammetry &middot; No LiDAR
+      </p>
+
+      <h1 class="hero__title">
+        Hello,<br /><span class="hero__title-em">space.</span>
+      </h1>
+
+      <p class="hero__sub">
+        A phone walkthrough goes in. A measured, gravity-aligned 3D room comes out &mdash;
+        point cloud, mesh and floor plan.
+      </p>
+    </div>
+
+    <ul class="hero__stats">
+      {heroStats.map((s) => (
+        <li>
+          <span class="hero__stat-v">{s.value}</span>
+          <span class="hero__stat-l">{s.label}</span>
+          <span class="mono hero__stat-n">{s.note}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="hero__scroll">
+      <span class="vline"></span>
+      <span class="label">Scroll down &darr;</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+  if (canvas) {
+    const boot = async () => {
+      try {
+        const { createViewer } = await import('../scripts/viewer');
+        await createViewer({
+          canvas,
+          cloudUrl: '/data/cloud.bin',
+          meshUrl: '/data/mesh.glb',
+          theme: 'light',
+          hero: true,
+          mode: 'points',
+          // Cut the near wall away and thin the cloud out: a sealed room rendered whole is
+          // just an opaque box, and the hero has to read as a room at a glance.
+          cut: 0.52,
+          density: 0.6,
+          morph: true,
+          onReady: () => canvas.classList.add('is-ready'),
+        });
+      } catch {
+        // The hero is decorative: if WebGL or the fetch fails, the headline still stands.
+        canvas.remove();
+      }
+    };
+    if ('requestIdleCallback' in window) {
+      (window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(boot);
+    } else {
+      setTimeout(boot, 200);
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(2rem, 7vw, 6rem) clamp(3rem, 8vw, 7rem);
+    overflow: hidden;
+  }
+
+  .hero__wrap { position: relative; }
+
+  /* ---- 3D stage, overlapping the headline ---- */
+  .hero__stage {
+    position: absolute;
+    top: 50%;
+    right: -4%;
+    translate: 0 -52%;
+    width: min(58%, 42rem);
+    aspect-ratio: 1 / 1;
+    pointer-events: none;
+    z-index: 0;
+    /* soft fade at the edges, wide enough that it does not read as a disc */
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 62%, transparent 100%);
+  }
+  .hero__stage canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.1s var(--ease);
+  }
+  .hero__stage canvas.is-ready { opacity: 1; }
+
+  @media (max-width: 60rem) {
+    .hero__stage {
+      position: relative;
+      top: auto;
+      right: auto;
+      translate: none;
+      width: 100%;
+      max-width: 26rem;
+      margin-inline: auto;
+      margin-top: var(--s-5);
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* ---- headline ---- */
+  .hero__content { position: relative; z-index: 1; }
+
+  .hero__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-bottom: clamp(1.5rem, 5vw, 3.5rem);
+  }
+  .hero__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+
+  .hero__title {
+    font-size: var(--fs-hero);
+    font-weight: var(--w-thin);
+    letter-spacing: var(--ls-hero);
+    line-height: 0.86;
+    color: var(--ink);
+    margin: 0;
+    /* Let the 3D object show through the counters of the thin type. */
+    mix-blend-mode: multiply;
+  }
+  .hero__title-em { display: inline-block; }
+
+  .hero__sub {
+    max-width: 22rem;
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    font-size: var(--fs-body);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  /* ---- floating stats ---- */
+  .hero__stats {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    margin-top: clamp(2.5rem, 7vw, 5rem);
+  }
+  .hero__stats li { display: grid; gap: 0.1rem; }
+  .hero__stat-v {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: var(--w-thin);
+    letter-spacing: var(--ls-tight);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero__stat-l { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+  .hero__stat-n { color: var(--text-mute); }
+
+  .hero__scroll {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: clamp(2rem, 6vw, 4rem);
+  }
+</style>

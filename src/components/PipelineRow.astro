@@ -1,0 +1,108 @@
+---
+import CircleArrow from './CircleArrow.astro';
+
+interface Props {
+  n: string;
+  title: string;
+  tag: string;
+  body: string;
+  detail: string;
+}
+const { n, title, tag, body, detail } = Astro.props;
+---
+
+<details class="prow reveal">
+  <summary>
+    <span class="mono prow__n">{n}</span>
+    <span class="prow__title">{title}</span>
+    <span class="prow__tag">{tag}</span>
+    <span class="prow__body">{body}</span>
+    <span class="prow__arrow"><CircleArrow label={`Show detail for ${title}`} decorative /></span>
+  </summary>
+  <div class="prow__detail">
+    <p>{detail}</p>
+  </div>
+</details>
+
+<style>
+  .prow { border-top: var(--hair) solid var(--rule); }
+  .prow:last-of-type { border-bottom: var(--hair) solid var(--rule); }
+
+  .prow summary {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'n title arrow'
+      'n tag arrow'
+      '. body .';
+    gap: var(--s-2) var(--s-4);
+    align-items: start;
+    padding-block: var(--s-5);
+    cursor: pointer;
+    list-style: none;
+  }
+  .prow summary::-webkit-details-marker { display: none; }
+
+  @media (min-width: 60rem) {
+    .prow summary {
+      grid-template-columns: 3rem minmax(10rem, 14rem) 7rem minmax(0, 1fr) auto;
+      grid-template-areas: 'n title tag body arrow';
+      align-items: center;
+      gap: var(--s-5);
+    }
+  }
+
+  .prow__n { grid-area: n; color: var(--text-mute); padding-top: 0.2em; }
+  .prow__title {
+    grid-area: title;
+    font-size: 1.0625rem;
+    font-weight: var(--w-normal);
+    letter-spacing: var(--ls-tight);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .prow__tag {
+    grid-area: tag;
+    justify-self: start;
+    padding: 0.2rem 0.6rem;
+    border: var(--hair) solid var(--gray-300);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-tiny);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .prow__body {
+    grid-area: body;
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    max-width: 38rem;
+  }
+  .prow__arrow { grid-area: arrow; align-self: center; }
+
+  .prow summary:hover .prow__title { color: var(--accent); }
+
+  .prow__arrow :global(.circ) { transition: transform var(--t-base) var(--ease); }
+  .prow[open] .prow__arrow :global(.circ) {
+    transform: rotate(135deg);
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .prow__detail {
+    padding: 0 0 var(--s-6) 0;
+    max-width: 42rem;
+  }
+  @media (min-width: 60rem) {
+    .prow__detail { padding-left: calc(3rem + var(--s-5)); }
+  }
+  .prow__detail p {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    padding-left: var(--s-4);
+    border-left: 2px solid var(--accent);
+  }
+</style>

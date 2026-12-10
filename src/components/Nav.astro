@@ -1,0 +1,146 @@
+---
+import { nav } from '../data/site';
+---
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__logo" href="/" aria-label="Video to Space — home">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 2.6 21 7.4v9.2L12 21.4 3 16.6V7.4Z" fill="none" stroke="currentColor"
+          stroke-width="1.1" stroke-linejoin="round" />
+        <path d="M3 7.4 12 12l9-4.6M12 12v9.4" fill="none" stroke="currentColor" stroke-width="1.1"
+          stroke-linejoin="round" />
+      </svg>
+      <span>Video&nbsp;to&nbsp;Space</span>
+    </a>
+
+    <!-- Mobile toggle is a checkbox so the menu works with JavaScript disabled. -->
+    <input class="nav__toggle" type="checkbox" id="nav-toggle" />
+    <label class="nav__burger" for="nav-toggle">
+      <!-- aria-label is prohibited on <label>; the accessible name comes from real text. -->
+      <span class="sr-only">Menu</span>
+      <span class="nav__bar" aria-hidden="true"></span><span class="nav__bar" aria-hidden="true"></span>
+    </label>
+
+    <nav class="nav__links" aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="nav__cta" href="/#demo">
+      <span>View demo</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.25"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    border-bottom: var(--hair) solid transparent;
+    transition: border-color var(--t-base) var(--ease);
+  }
+  /* Hairline appears once the page has scrolled (set by the layout script). */
+  :global(body.is-scrolled) .nav { border-bottom-color: var(--rule); }
+
+  .nav__inner {
+    max-width: var(--maxw);
+    margin-inline: auto;
+    padding: var(--s-4) var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+  }
+
+  .nav__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: var(--w-medium);
+    letter-spacing: var(--ls-tight);
+    flex: none;
+  }
+  .nav__logo svg { width: 20px; height: 20px; color: var(--ink); }
+  .nav__logo:hover svg { color: var(--accent); }
+
+  .nav__links { flex: 1; display: flex; justify-content: center; }
+  .nav__links ul { display: flex; gap: var(--s-5); }
+  .nav__links a {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    padding-block: var(--s-1);
+    border-bottom: var(--hair) solid transparent;
+    transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  }
+  .nav__links a:hover,
+  .nav__links a:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .nav__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: var(--w-medium);
+    border-bottom: var(--hair) solid var(--ink);
+    padding-block: var(--s-1);
+    flex: none;
+    transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  }
+  .nav__cta svg { width: 12px; height: 12px; transition: transform var(--t-fast) var(--ease); }
+  .nav__cta:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav__cta:hover svg { transform: translate(2px, -2px); }
+
+  .nav__toggle { position: absolute; opacity: 0; pointer-events: none; }
+  .nav__burger { display: none; }
+
+  @media (max-width: 60rem) {
+    .nav__burger {
+      display: grid;
+      gap: 5px;
+      margin-left: auto;
+      padding: var(--s-2);
+      cursor: pointer;
+      order: 3;
+    }
+    .nav__burger .nav__bar {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--ink);
+      transition: transform var(--t-fast) var(--ease);
+    }
+    .nav__toggle:focus-visible + .nav__burger {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .nav__links {
+      order: 5;
+      flex-basis: 100%;
+      display: none;
+      padding-block: var(--s-4) var(--s-2);
+    }
+    .nav__links ul { flex-direction: column; gap: var(--s-4); width: 100%; }
+    .nav__links a { font-size: 1rem; }
+
+    .nav__cta { order: 6; flex-basis: 100%; display: none; }
+
+    .nav__toggle:checked ~ .nav__links { display: block; }
+    .nav__toggle:checked ~ .nav__cta { display: inline-flex; margin-bottom: var(--s-4); }
+    .nav__toggle:checked + .nav__burger .nav__bar:first-of-type { transform: translateY(3.25px) rotate(45deg); }
+    .nav__toggle:checked + .nav__burger .nav__bar:last-of-type { transform: translateY(-3.25px) rotate(-45deg); }
+
+    .nav__inner { flex-wrap: wrap; }
+  }
+</style>

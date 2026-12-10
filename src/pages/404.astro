@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+---
+
+<Base title="Not found" description="That page does not exist.">
+  <section class="section nf">
+    <div class="wrap">
+      <p class="label label--accent">Error 404</p>
+      <h1 class="nf__title">Unregistered<br />view.</h1>
+      <p class="nf__sub">
+        No camera pose matches that path. Nothing was reconstructed here.
+      </p>
+      <div class="nf__links">
+        <ArrowLink href="/" label="Back to the start" />
+        <ArrowLink href="/#demo" label="Go to the demo" />
+        <ArrowLink href="/roadmap" label="Roadmap" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: clamp(4rem, 14vw, 10rem); }
+  .nf__title {
+    font-size: var(--fs-display);
+    font-weight: var(--w-thin);
+    letter-spacing: var(--ls-hero);
+    line-height: 0.9;
+    margin-block: var(--s-4) var(--s-5);
+  }
+  .nf__sub {
+    max-width: 24rem;
+    font-size: var(--fs-body);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .nf__links { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-7); }
+</style>

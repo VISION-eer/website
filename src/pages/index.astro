@@ -1,0 +1,626 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import FilmStrip from '../components/FilmStrip.astro';
+import PipelineRow from '../components/PipelineRow.astro';
+import Viewer from '../components/Viewer.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import CircleArrow from '../components/CircleArrow.astro';
+import Pill from '../components/Pill.astro';
+import { pipeline, results, limitations, demoScan, droneRoadmap, systemParts } from '../data/site';
+---
+
+<Base>
+  <Hero />
+
+  <!-- ============================= PROJECT ============================= -->
+  <section id="project" class="section">
+    <div class="wrap">
+      <div class="tri reveal">
+        <h2 class="h2">The project</h2>
+        <div class="col-text">
+          <p>
+            Commodity phones already carry everything needed to measure a room: a good camera, an
+            inertial unit, and an AR session that tracks roughly where the camera is. What they do
+            not carry is <strong>a reliable way to turn that into geometry you can trust</strong>.
+          </p>
+          <p>
+            Every individual step already exists as a mature tool &mdash; OpenCV, COLMAP, OpenMVS,
+            Open3D. The hard part is the glue: choosing a path for each scene, recovering true
+            scale, detecting when a stage has quietly failed, and producing a clean result without
+            hand-tuning.
+          </p>
+          <p>That glue is the project.</p>
+        </div>
+        <div class="proj-side">
+          <div class="proj-facts">
+            {[
+              ['Input', 'Handheld phone video'],
+              ['Hardware', 'Camera only — no LiDAR'],
+              ['Output', 'Point cloud, mesh, floor plan'],
+              ['Scale', 'Metric, gravity-aligned'],
+              ['Runs on', 'CPU. GPU optional'],
+            ].map(([k, v]) => (
+              <div class="proj-fact">
+                <span class="label">{k}</span>
+                <span>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= PROJECTS ============================= -->
+  <section id="projects" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label">Projects</p>
+          <h2 class="h2">Three projects, one contract</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          Capture and reconstruction are separate codebases that share nothing but a file
+          format. That separation is what lets a third &mdash; a drone instead of a person
+          &mdash; slot in without the other two noticing.
+        </p>
+      </div>
+
+      <ol class="projects">
+        {systemParts.map((p) => (
+          <li class="proj reveal">
+            <div class="proj__bar">
+              <span class="mono proj__n">{p.n}</span>
+              <span class="proj__rule" aria-hidden="true"></span>
+              <span class="mono proj__state">{p.status}</span>
+            </div>
+
+            <div class="proj__grid">
+              <div class="proj__id">
+                <h3 class="proj__t">{p.title}</h3>
+                <p class="proj__sub">{p.sub}</p>
+                <ul class="proj__tags">
+                  {p.disciplines.map((d) => <li>{d}</li>)}
+                </ul>
+              </div>
+
+              <div class="proj__main">
+                <p class="proj__body">{p.body}</p>
+                <ul class="proj__bul">
+                  {p.bullets.map((b) => <li>{b}</li>)}
+                </ul>
+              </div>
+
+              <div class="proj__aside">
+                <p class="label">Known limits</p>
+                <p class="proj__honest">{p.honest}</p>
+                {'href' in p && p.href && (
+                  <div class="proj__link"><ArrowLink href={p.href} label="Read the design" /></div>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <p class="projects__after reveal">
+        The contract is a <strong>Scan Bundle</strong>: keyframes, poses, intrinsics and depth,
+        every file hashed, the manifest written last so a truncated upload is detectable rather
+        than silently wrong. <a class="ilink" href="/outputs">What you can turn one into &rarr;</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================= HOW IT WORKS (black stage) ============================= -->
+  <section id="how" class="section section--tight">
+    <div class="wrap">
+      <div class="panel reveal">
+        <div class="how">
+          <div class="how__head">
+            <p class="label">How it works</p>
+            <h2 class="h-heavy how__title">Video <em>&rarr;</em> space</h2>
+          </div>
+
+          <div class="how__strip" aria-hidden="false">
+            <FilmStrip />
+          </div>
+
+          <div class="how__text">
+            <p class="col-text">
+              Twenty-four frames of a room, each one a flat grid of pixels with no idea where it
+              was taken from. The pipeline recovers the camera path, lifts matched pixels into
+              three dimensions, fuses them into a single surface, and fits the room itself &mdash;
+              <strong>floor, ceiling and four walls</strong> &mdash; back out of the result.
+            </p>
+            <div class="how__link">
+              <ArrowLink href="#pipeline" label="Walk through the six stages" onDark />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= PIPELINE ============================= -->
+  <section id="pipeline" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label">The pipeline</p>
+          <h2 class="h2">Six stages, one command</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          Every stage writes its intermediate output and a metadata file recording its parameters,
+          timings and hashes. A stage that fails says so; nothing downstream pretends it succeeded.
+        </p>
+      </div>
+
+      <div class="rows">
+        {pipeline.map((step) => <PipelineRow {...step} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= DEMO / VIEWER ============================= -->
+  <section id="demo" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label label--accent">Live &mdash; real output</p>
+          <h2 class="h2">The reconstruction, in your browser</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          This is the actual fused cloud from the run below, decimated from 167,404 points to
+          89,674 so it loads quickly. Drag it. The mesh is the real OpenMVS surface.
+        </p>
+      </div>
+
+      <div class="reveal">
+        <Viewer />
+      </div>
+
+      <div class="demo__meta reveal">
+        <Pill label="Synthetic test room" dot />
+        <p class="demo__caption">
+          <strong>Honest caption:</strong> this run used a <em>synthetic</em> test room with a
+          colour-checker texture, not a real home &mdash; which is why &ldquo;Textured&rdquo; mode
+          looks like a chessboard. The geometry, poses and measurements are genuine pipeline
+          output. Points are shown in greyscale as a presentation choice.
+        </p>
+        <dl class="demo__dl">
+          <div><dt class="label">Run</dt><dd class="mono">{demoScan.id}</dd></div>
+          <div><dt class="label">Date</dt><dd class="mono">{demoScan.date}</dd></div>
+          <div><dt class="label">Commit</dt><dd class="mono">{demoScan.commit}</dd></div>
+          <div><dt class="label">Compute</dt><dd class="mono">CPU, no CUDA</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= RESULTS ============================= -->
+  <section id="results" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label">Measured</p>
+          <h2 class="h2">What came out</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          Numbers read straight from the run&rsquo;s metadata files. Not estimates, and not rounded
+          to look better.
+        </p>
+      </div>
+
+      <ul class="cards">
+        {results.map((r) => (
+          <li class="card stat reveal">
+            <span class="stat__v">{r.value}</span>
+            <span class="stat__c">{r.caption}</span>
+            <span class="mono stat__n">{r.note}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= SCANS / CONTACT SHEET ============================= -->
+  <section id="scans" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label">Scans</p>
+          <h2 class="h2">The twenty-four frames</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          Every frame that went in, in order. This is the entire input &mdash; no turntable, no
+          rig, no second pass. Shown desaturated: the demo room is textured with a colour
+          checker, and at full saturation it would misrepresent what the pipeline produces.
+        </p>
+      </div>
+
+      <ol class="sheet">
+        {Array.from({ length: 24 }, (_, i) => (
+          <li class="sheet__item reveal">
+            <img
+              src={`/data/frames/f${String(i).padStart(2, '0')}.jpg`}
+              width="320"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              alt={`Input frame ${i + 1} of 24 from the demo scan`}
+            />
+            <span class="mono sheet__n">{String(i).padStart(3, '0')}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================= LIMITS ============================= -->
+  <section id="limits" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label label--accent">Unresolved</p>
+          <h2 class="h2">What does not work yet</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          A reconstruction pipeline that only reports its wins is not reporting. These are the
+          open failures in the run above.
+        </p>
+      </div>
+
+      <ul class="limits">
+        {limitations.map((l, i) => (
+          <li class="limit reveal">
+            <span class="mono limit__n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="limit__t">{l.title}</h3>
+              <p class="limit__b">{l.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= DRONE TEASER ============================= -->
+  <section id="next" class="section">
+    <div class="wrap">
+      <div class="tease reveal">
+        <div class="tease__head">
+          <Pill label="Future work" dot />
+          <h2 class="h2 tease__title">
+            The same brain,<br />with nobody holding the phone.
+          </h2>
+          <p class="col-text">
+            The guidance engine already decides where the camera should go next: it knows what it
+            has seen, what it has not, and which unseen surface is worth the walk. Today it says
+            that out loud to a person. <strong>Replace that one step with a flight controller and
+            the scan flies itself.</strong>
+          </p>
+          <div class="tease__link">
+            <ArrowLink href="/roadmap" label="Read the drone roadmap" />
+          </div>
+        </div>
+        <ol class="tease__phases">
+          {droneRoadmap.map((p) => (
+            <li>
+              <span class="mono tease__p">{p.phase}</span>
+              <span class="tease__pt">{p.title}</span>
+              {p.status === 'next' && <span class="tease__badge">next</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= CTA ============================= -->
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="panel cta reveal">
+        <div>
+          <h2 class="h-heavy">Try your <em>own</em> video</h2>
+          <p class="col-text cta__text">
+            The pipeline runs on CPU from a single command. Point it at a walkthrough and it will
+            tell you what it could and could not reconstruct.
+          </p>
+          <div class="cta__links">
+            <ArrowLink href="/about" label="How to get access" onDark />
+            <ArrowLink href="/roadmap" label="Where this is going" onDark />
+          </div>
+        </div>
+        <CircleArrow href="/about" label="About the project" onDark />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- section heading pattern ---- */
+  .sec-head {
+    display: grid;
+    gap: var(--s-4);
+    margin-bottom: var(--s-7);
+  }
+  @media (min-width: 60rem) {
+    .sec-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: var(--s-7);
+    }
+  }
+  .sec-head__note { font-size: var(--fs-small); }
+
+  /* ---- project ---- */
+  .proj-side { display: grid; align-content: start; }
+  .proj-facts {
+    display: grid;
+    gap: 0;
+    border-top: var(--hair) solid var(--rule);
+  }
+  .proj-fact {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+  }
+
+  /* ---- projects ----
+     Full-width rows, not cards side by side: each project gets room to be read as a piece of
+     work, with its index, name, disciplines, substance and limits in fixed positions. */
+  .projects { display: grid; }
+
+  .proj { padding-block: var(--s-6); border-top: var(--hair) solid var(--rule); }
+  .proj:last-child { border-bottom: var(--hair) solid var(--rule); }
+
+  .proj__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+  }
+  .proj__n { color: var(--accent); font-size: var(--fs-body); }
+  .proj__rule { flex: 1; height: var(--hair); background: var(--rule); }
+  .proj__state { color: var(--text-mute); text-align: right; }
+
+  .proj__grid { display: grid; gap: var(--s-5); }
+  @media (min-width: 64rem) {
+    .proj__grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.9fr);
+      gap: var(--s-7);
+      align-items: start;
+    }
+  }
+
+  .proj__t {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-weight: var(--w-thin);
+    letter-spacing: var(--ls-hero);
+    line-height: 1.02;
+  }
+  .proj__sub {
+    margin-top: var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .proj__tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+  .proj__tags li {
+    padding: 0.2rem 0.55rem;
+    border: var(--hair) solid var(--gray-300);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-tiny);
+    letter-spacing: 0.04em;
+    color: var(--text-mute);
+    line-height: 1.5;
+  }
+
+  .proj__body { font-size: var(--fs-body); font-weight: var(--w-light); color: var(--text-dim); }
+  .proj__bul { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
+  .proj__bul li {
+    position: relative;
+    padding-left: var(--s-4);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .proj__bul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gray-400);
+  }
+
+  .proj__aside :global(.label) { display: block; margin-bottom: var(--s-2); }
+  .proj__honest {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    padding-left: var(--s-3);
+    border-left: 2px solid var(--accent);
+  }
+  .proj__link { margin-top: var(--s-4); }
+
+  .projects__after {
+    max-width: 44rem;
+    margin-top: var(--s-6);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .projects__after strong { color: var(--ink); font-weight: var(--w-medium); }
+  .ilink { border-bottom: var(--hair) solid var(--accent); color: var(--ink); white-space: nowrap; }
+  .ilink:hover { color: var(--accent); }
+
+  /* ---- how it works panel ---- */
+  .how { display: grid; gap: var(--s-6); position: relative; }
+  @media (min-width: 64rem) {
+    .how {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-areas: 'head strip' 'text strip';
+      align-items: center;
+      column-gap: var(--s-7);
+    }
+    .how__head { grid-area: head; align-self: end; }
+    .how__text { grid-area: text; align-self: start; }
+    .how__strip { grid-area: strip; }
+  }
+  .how__title { margin-top: var(--s-3); }
+  .how__strip { color: var(--on-dark); opacity: 0.85; }
+  .how__link { margin-top: var(--s-5); }
+
+  /* ---- rows ---- */
+  .rows { display: grid; }
+
+  /* ---- demo meta ---- */
+  .demo__meta {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-6);
+    max-width: 52rem;
+  }
+  .demo__caption {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .demo__caption strong { color: var(--ink); font-weight: var(--w-medium); }
+  .demo__dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-6);
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .demo__dl div { display: grid; gap: 0.15rem; }
+  .demo__dl dd { margin: 0; color: var(--ink); }
+
+  /* ---- result cards ----
+     Fixed 3 columns rather than auto-fit: there are exactly six cards, so auto-fit put five
+     on one row at wide viewports and orphaned the sixth, and the narrow cards clipped
+     "167,404". Three columns give two clean rows and room for the longest number. */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+  @media (max-width: 64rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 36rem) { .cards { grid-template-columns: minmax(0, 1fr); } }
+
+  .stat { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+  .stat__v {
+    font-size: var(--fs-stat);
+    font-weight: var(--w-thin);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  .stat__c { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+  .stat__n { color: var(--text-mute); }
+
+  /* ---- contact sheet ---- */
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--s-3);
+  }
+  .sheet__item {
+    position: relative;
+    border-radius: var(--r-sm);
+    overflow: hidden;
+    background: var(--gray-100);
+    aspect-ratio: 4 / 3;
+  }
+  .sheet__item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Lift slightly on hover; the frames are the only photographic element on the page. */
+    transition: transform var(--t-base) var(--ease), filter var(--t-base) var(--ease);
+    filter: contrast(1.04);
+  }
+  .sheet__item:hover img { transform: scale(1.04); }
+  .sheet__n {
+    position: absolute;
+    left: var(--s-2);
+    bottom: var(--s-2);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ink) 72%, transparent);
+    color: var(--paper);
+  }
+  .sheet__item:hover .sheet__n { background: var(--accent); }
+
+  /* ---- limits ---- */
+  .limits { display: grid; gap: 0; border-top: var(--hair) solid var(--rule); }
+  .limit {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  @media (min-width: 60rem) {
+    .limit { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--s-5); }
+  }
+  .limit__n { color: var(--accent); padding-top: 0.35em; }
+  .limit__t { font-size: 1.0625rem; font-weight: var(--w-normal); letter-spacing: var(--ls-tight); }
+  .limit__b {
+    margin-top: var(--s-2);
+    max-width: 44rem;
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  /* ---- drone teaser ---- */
+  .tease { display: grid; gap: var(--s-7); }
+  @media (min-width: 64rem) {
+    .tease { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: var(--s-9); align-items: start; }
+  }
+  .tease__title { margin-block: var(--s-4); }
+  .tease__link { margin-top: var(--s-5); }
+
+  .tease__phases { border-top: var(--hair) solid var(--rule); }
+  .tease__phases li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+  }
+  .tease__p { color: var(--text-mute); min-width: 2rem; }
+  .tease__pt { color: var(--ink); }
+  .tease__badge {
+    margin-left: auto;
+    font-size: var(--fs-tiny);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ---- cta ---- */
+  .cta {
+    display: flex;
+    gap: var(--s-6);
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .cta__text { margin-top: var(--s-4); max-width: 30rem; }
+  .cta__links { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-5); }
+</style>

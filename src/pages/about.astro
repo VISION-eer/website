@@ -1,0 +1,246 @@
+---
+import Base from '../layouts/Base.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import { demoScan } from '../data/site';
+
+const stack = [
+  ['Capture', 'Native iOS and Android, shared C++ core, ARKit / ARCore tracking'],
+  ['Features and geometry', 'OpenCV, COLMAP / pycolmap'],
+  ['Depth and fusion', 'Sensor depth, MVS depth, monocular fallback, TSDF via Open3D'],
+  ['Dense and mesh', 'OpenMVS 2.4.0 — densify, reconstruct, texture'],
+  ['Radiance fields', 'gsplat — written, not yet executed'],
+  ['Site', 'Astro, three.js, no tracking, no cookies'],
+] as const;
+
+const principles = [
+  [
+    'Measured, or not claimed',
+    'Every stage has an acceptance number recorded in a file next to its output. A stage with no measurement is not finished, however good it looks.',
+  ],
+  [
+    'Reuse before build',
+    'The mature tools are mature. Effort goes into the glue between them, the failure detection, and the parts nobody has already solved.',
+  ],
+  [
+    'Failures stay visible',
+    'Warnings are recorded in the run metadata rather than smoothed away, and the ones from the demo run are published on the home page.',
+  ],
+  [
+    'One contract',
+    'Capture and reconstruction talk through a single versioned bundle format. Either half can be replaced without touching the other.',
+  ],
+] as const;
+---
+
+<Base
+  title="About"
+  description="About the video-to-3D reconstruction project: the stack, the working principles, the current state, and how to get access."
+>
+  <section class="section section--head">
+    <div class="wrap">
+      <p class="label">About</p>
+      <h1 class="h-display head">A room, <br />measured by camera.</h1>
+      <p class="lede">
+        A research project on turning ordinary handheld phone video into geometry accurate enough
+        to measure &mdash; without LiDAR, a rig, or a turntable. Built in the open as a set of
+        phases, each one with a number attached.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tri reveal">
+        <h2 class="h2">How it is built</h2>
+        <div class="col-text">
+          <p>
+            Two halves. A capture app runs on the phone, understands the room while you scan it,
+            and seals the result into a validated bundle. A reconstruction backend takes that
+            bundle and turns it into a point cloud, a mesh and a room model.
+          </p>
+          <p>
+            The two never share code &mdash; only the bundle format. That is deliberate: it is the
+            only way to replace either half later without a rewrite, and the only way the drone on
+            the <a class="ilink" href="/roadmap">roadmap</a> can slot in without the backend
+            noticing.
+          </p>
+        </div>
+        <div class="stack">
+          {stack.map(([k, v]) => (
+            <div class="stack__row">
+              <span class="label">{k}</span>
+              <span class="stack__v">{v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h2 reveal">Working principles</h2>
+      <ul class="prins">
+        {principles.map(([t, b], i) => (
+          <li class="prin reveal">
+            <span class="mono prin__n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="prin__t">{t}</h3>
+              <p class="prin__b">{b}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="panel reveal">
+        <p class="label">Current state</p>
+        <h2 class="h-heavy state__title">Honestly: <em>early</em>.</h2>
+        <div class="state">
+          <div class="col-text">
+            <p>
+              The reconstruction pipeline runs end to end on CPU and produces measured output. The
+              capture app records and uploads valid bundles from a real phone. Those two facts are
+              solid.
+            </p>
+            <p>
+              Beyond them: Gaussian splatting is written but has never executed, because there is
+              no NVIDIA GPU on the development machine. Texture quality is poor. The iOS build
+              compiles in CI and has never run on a device. The first real guided walk failed.
+            </p>
+            <p><strong>None of that is hidden, and all of it is being worked on.</strong></p>
+          </div>
+          <dl class="state__dl">
+            <div><dt class="label">Demo run</dt><dd class="mono">{demoScan.id}</dd></div>
+            <div><dt class="label">Recorded</dt><dd class="mono">{demoScan.date}</dd></div>
+            <div><dt class="label">Commit</dt><dd class="mono">{demoScan.commit}</dd></div>
+            <div><dt class="label">Input</dt><dd class="mono">{demoScan.frames} frames, {demoScan.resolution}</dd></div>
+            <div><dt class="label">Machine</dt><dd class="mono">CPU only, no CUDA</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tri reveal">
+        <h2 class="h2">Access<br />and contact</h2>
+        <div class="col-text">
+          <p>
+            The repositories are private for now; access is granted on request. If you want to
+            run the pipeline on your own footage, lend a device for testing, or work on any of the
+            open problems, get in touch.
+          </p>
+          <p class="todo">
+            <strong>Before publishing:</strong> add a contact address or form here. No personal
+            address is printed on this site by default.
+          </p>
+          <div class="links">
+            <ArrowLink href="/#limits" label="The open problems" />
+            <ArrowLink href="/roadmap" label="The roadmap" />
+          </div>
+        </div>
+        <div class="help">
+          <p class="label">Most useful right now</p>
+          <ul>
+            <li>A machine with an NVIDIA GPU, for splat training</li>
+            <li>iPhones and Android phones for capture testing</li>
+            <li>Real rooms with tape-measured ground truth</li>
+            <li>Anyone who has fought OpenMVS texturing before</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { margin-block: var(--s-4) var(--s-6); }
+  .lede {
+    max-width: 38rem;
+    font-size: 1.0625rem;
+    font-weight: var(--w-light);
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  .ilink { border-bottom: var(--hair) solid var(--accent); color: var(--ink); }
+  .ilink:hover { color: var(--accent); }
+
+  .stack { border-top: var(--hair) solid var(--rule); }
+  .stack__row {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .stack__v { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+
+  .prins { margin-top: var(--s-6); border-top: var(--hair) solid var(--rule); }
+  .prin {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .prin__n { color: var(--accent); padding-top: 0.35em; }
+  .prin__t { font-size: 1.0625rem; font-weight: var(--w-normal); letter-spacing: var(--ls-tight); }
+  .prin__b {
+    margin-top: var(--s-2);
+    max-width: 44rem;
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  .state__title { margin-block: var(--s-3) var(--s-6); }
+  .state { display: grid; gap: var(--s-6); }
+  @media (min-width: 60rem) {
+    .state { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: var(--s-8); }
+  }
+  .state .col-text p + p { margin-top: var(--s-4); }
+  .state__dl { display: grid; gap: var(--s-3); align-content: start; }
+  .state__dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: var(--hair) solid var(--on-dark-line);
+  }
+  .state__dl dd { margin: 0; color: var(--on-dark); }
+
+  .todo {
+    padding: var(--s-3) var(--s-4);
+    border-left: 2px solid var(--accent);
+    background: var(--card);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  }
+  .todo strong { color: var(--ink); }
+
+  .links { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-5); }
+
+  .help { background: var(--card); border-radius: var(--r-lg); padding: var(--s-5); }
+  .help ul { margin-top: var(--s-3); display: grid; gap: var(--s-3); }
+  .help li {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    padding-left: var(--s-4);
+    position: relative;
+  }
+  .help li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+</style>

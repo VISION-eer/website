@@ -1,0 +1,127 @@
+---
+import '../styles/base.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com').href;
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content="/og.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#f8f7f5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+
+    <script is:inline>
+      // Set before paint so .no-js styles never flash.
+      document.documentElement.classList.remove('no-js');
+      // Opt in to scroll reveals only when they can actually be driven, and arm a failsafe
+      // that undoes the opt-in if the module script never gets to run.
+      (function () {
+        var ok =
+          'IntersectionObserver' in window &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!ok) return;
+        var el = document.documentElement;
+        el.classList.add('anim');
+        setTimeout(function () {
+          if (!el.hasAttribute('data-reveal-ready')) el.classList.remove('anim');
+        }, 3000);
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Scroll state for the nav hairline.
+      const onScroll = () => {
+        document.body.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // Fade-in on scroll.
+      //
+      // Deliberately a position sweep rather than an IntersectionObserver: IO only reports
+      // threshold *crossings*, so an anchor jump that leaps clean over a section (below the
+      // viewport before, above it after) never produces a callback and the section would
+      // stay invisible permanently. Measuring position directly cannot miss.
+      document.documentElement.setAttribute('data-reveal-ready', '');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let pending = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+
+      if (reduce) {
+        pending.forEach((el) => el.classList.add('is-in'));
+        pending = [];
+      } else {
+        let queued = false;
+        const sweep = () => {
+          queued = false;
+          const limit = window.innerHeight * 0.95;
+          pending = pending.filter((el) => {
+            if (el.getBoundingClientRect().top >= limit) return true;
+            el.classList.add('is-in');
+            return false;
+          });
+          if (!pending.length) {
+            window.removeEventListener('scroll', onScrollOrResize);
+            window.removeEventListener('resize', onScrollOrResize);
+          }
+        };
+        const onScrollOrResize = () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(sweep);
+        };
+        window.addEventListener('scroll', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', onScrollOrResize, { passive: true });
+        sweep();
+        // Anchor-on-load scrolling can land after this script runs.
+        window.addEventListener('load', onScrollOrResize);
+        setTimeout(onScrollOrResize, 250);
+      }
+
+      // Close the mobile menu after following an in-page link.
+      const toggle = document.getElementById('nav-toggle') as HTMLInputElement | null;
+      document.querySelectorAll('.nav__links a').forEach((a) => {
+        a.addEventListener('click', () => {
+          if (toggle) toggle.checked = false;
+        });
+      });
+    </script>
+  </body>
+</html>

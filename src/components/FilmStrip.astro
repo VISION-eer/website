@@ -1,0 +1,74 @@
+---
+/**
+ * Tilted film-strip graphic: video frames on the left dissolving into points on the right.
+ * Pure inline SVG, no images, so it costs nothing and scales cleanly. Decorative.
+ */
+const frames = [0, 1, 2, 3, 4, 5];
+
+// Deterministic point field for the right-hand side, so the markup is stable across builds.
+let seed = 20261206;
+const rnd = () => {
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  return seed / 4294967296;
+};
+const dots = Array.from({ length: 150 }, () => ({
+  x: 250 + rnd() * 250,
+  y: 18 + rnd() * 128,
+  r: 0.7 + rnd() * 1.5,
+  o: 0.18 + rnd() * 0.72,
+}));
+---
+
+<svg class="strip" viewBox="0 0 520 170" role="img" aria-label="Video frames transforming into a 3D point cloud">
+  <defs>
+    <linearGradient id="strip-fade" x1="0" x2="1">
+      <stop offset="0.38" stop-color="#fff" stop-opacity="1" />
+      <stop offset="0.72" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <mask id="strip-mask">
+      <rect x="0" y="0" width="520" height="170" fill="url(#strip-fade)" />
+    </mask>
+  </defs>
+
+  <g mask="url(#strip-mask)">
+    <!-- sprocket rails -->
+    <g stroke="currentColor" stroke-opacity="0.28" stroke-width="1" fill="none">
+      <line x1="0" y1="14" x2="330" y2="14" />
+      <line x1="0" y1="156" x2="330" y2="156" />
+    </g>
+    {frames.map((i) => (
+      <g>
+        <rect
+          x={4 + i * 56} y="24" width="48" height="122" rx="3"
+          fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1"
+        />
+        <rect x={14 + i * 56} y="4" width="8" height="7" rx="1.5" fill="currentColor" fill-opacity="0.3" />
+        <rect x={34 + i * 56} y="4" width="8" height="7" rx="1.5" fill="currentColor" fill-opacity="0.3" />
+        <rect x={14 + i * 56} y="159" width="8" height="7" rx="1.5" fill="currentColor" fill-opacity="0.3" />
+        <rect x={34 + i * 56} y="159" width="8" height="7" rx="1.5" fill="currentColor" fill-opacity="0.3" />
+        <!-- a suggestion of a room inside each frame -->
+        <path
+          d={`M${8 + i * 56} ${118 - i * 4} L${28 + i * 56} ${96 - i * 3} L${48 + i * 56} ${118 - i * 4}`}
+          fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="1"
+        />
+        <line
+          x1={28 + i * 56} y1={96 - i * 3} x2={28 + i * 56} y2={146}
+          stroke="currentColor" stroke-opacity="0.22" stroke-width="1"
+        />
+      </g>
+    ))}
+  </g>
+
+  <!-- the frames become points -->
+  <g fill="currentColor">
+    {dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill-opacity={d.o} />)}
+  </g>
+
+  <!-- the one orange element: the leading edge of the transformation -->
+  <circle cx="486" cy="58" r="2.6" fill="var(--accent)" />
+  <circle cx="462" cy="104" r="2" fill="var(--accent)" fill-opacity="0.75" />
+</svg>
+
+<style>
+  .strip { width: 100%; height: auto; color: currentColor; }
+</style>

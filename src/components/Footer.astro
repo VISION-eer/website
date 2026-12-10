@@ -1,0 +1,90 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <hr class="hr" />
+    <div class="foot__grid">
+      <div>
+        <p class="label">{site.name}</p>
+        <p class="foot__note">{site.tagline}</p>
+      </div>
+      <nav class="foot__col" aria-label="Sections">
+        <p class="label">Sections</p>
+        <ul>
+          <li><a href="/#project">Project</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#how">How it works</a></li>
+          <li><a href="/#pipeline">Pipeline</a></li>
+          <li><a href="/#demo">Demo</a></li>
+          <li><a href="/#scans">Scans</a></li>
+        </ul>
+      </nav>
+      <nav class="foot__col" aria-label="More">
+        <p class="label">More</p>
+        <ul>
+          <li><a href="/outputs">Outputs &amp; formats</a></li>
+          <li><a href="/outputs#matrix">Capability matrix</a></li>
+          <li><a href="/#results">Results</a></li>
+          <li><a href="/#limits">What does not work</a></li>
+          <li><a href="/roadmap">Drone roadmap</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+      <div class="foot__col">
+        <p class="label">Built with</p>
+        <ul class="foot__plain">
+          <li>OpenCV &middot; COLMAP</li>
+          <li>OpenMVS &middot; Open3D</li>
+          <li>Astro &middot; three.js</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__base">
+      <span class="mono">&copy; {site.year}</span>
+      <span class="mono">MIT licensed</span>
+      <span class="mono foot__dot"><i aria-hidden="true"></i>Research project</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { padding-block: var(--s-7) var(--s-6); }
+
+  .foot__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--s-6);
+    padding-block: var(--s-6);
+  }
+
+  .foot__note {
+    max-width: 18rem;
+    margin-top: var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  .foot__col ul { margin-top: var(--s-3); display: grid; gap: var(--s-2); }
+  .foot__col a {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .foot__col a:hover { color: var(--accent); }
+  .foot__plain li { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+
+  .foot__base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: var(--hair) solid var(--rule);
+    color: var(--text-mute);
+  }
+  .foot__dot { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .foot__dot i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+</style>

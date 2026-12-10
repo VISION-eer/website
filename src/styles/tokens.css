@@ -1,0 +1,108 @@
+/* Design tokens — the only place raw colour, radius, duration and type-scale values live.
+   Palette and rules from the owner's design plan:
+     near-black #191919, warm off-white #F8F7F5, red-orange #F44637, soft white #FFFFFF,
+     neutral grays #E8E7E4 -> #8A8985.
+   Accent rule: orange appears only a few times per screen. If everything is orange, nothing is. */
+:root {
+  /* ---- colour ---- */
+  --ink: #191919;          /* near-black: feature panels, selected states, primary text on light */
+  --paper: #f8f7f5;        /* warm off-white: page background, text on dark */
+  --accent: #f44637;       /* red-orange: the single accent */
+  --card: #ffffff;         /* soft white: cards on the off-white page */
+
+  --gray-100: #e8e7e4;     /* hairlines, placeholder fills */
+  --gray-200: #dddbd7;
+  --gray-300: #c9c7c2;
+  --gray-400: #a8a6a1;
+  --gray-500: #8a8985;     /* secondary text */
+
+  /* derived, on-dark */
+  --on-dark: #f8f7f5;
+  --on-dark-dim: #9b9a96;
+  --on-dark-line: #2e2e2e;
+  --on-dark-raise: #222222;
+
+  --rule: var(--gray-200);
+  --text: var(--ink);
+  /* Text greys are darker than the palette swatches on purpose.
+     #8A8985 on #F8F7F5 is 3.27:1 and #A8A6A1 is 2.27:1 — both below the WCAG AA 4.5:1 floor
+     for body text. These two keep the quiet, secondary feel and pass:
+       --text-dim  #66655F  5.50:1   secondary body copy
+       --text-mute #6E6D68  4.87:1   tiny labels and mono notes
+     The lighter swatches stay available for hairlines and fills, never for text. */
+  --text-dim: #66655f;
+  --text-mute: #6e6d68;
+
+  /* ---- type ---- */
+  --f-sans: 'Inter Tight', 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --f-heavy: 'Archivo Black', 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* hero: oversized and thin. clamp so it never overflows on small screens */
+  --fs-hero: clamp(3.25rem, 13vw, 11.5rem);
+  --fs-display: clamp(2.25rem, 7vw, 5rem);
+  --fs-heavy: clamp(1.75rem, 5.2vw, 4rem);   /* uppercase headings inside black panels */
+  --fs-h2: clamp(1.5rem, 3.2vw, 2.5rem);
+  --fs-h3: 1.125rem;
+  /* Big thin numbers on result cards. Capped at 3.75rem: the longest value is "167,404"
+     and anything larger overflows a one-third-width card. */
+  --fs-stat: clamp(2.25rem, 4.6vw, 3.75rem);
+  --fs-body: 0.875rem;                        /* 14px — small, light, quiet */
+  --fs-small: 0.8125rem;                      /* 13px */
+  --fs-tiny: 0.6875rem;                       /* 11px — technical labels */
+
+  --lh-tight: 0.92;
+  --lh-snug: 1.25;
+  --lh-body: 1.7;
+
+  --ls-hero: -0.045em;
+  --ls-tight: -0.02em;
+  --ls-label: 0.14em;   /* wide spacing for tiny uppercase labels */
+
+  --w-thin: 200;
+  --w-light: 300;
+  --w-normal: 400;
+  --w-medium: 500;
+  --w-black: 900;
+
+  /* ---- space ---- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+  --s-11: 11rem;   /* large vertical gaps between sections */
+
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);   /* wide page margins */
+  --maxw: 90rem;
+  --maxw-text: 34rem;                       /* narrow column widths */
+
+  /* ---- shape ---- */
+  --r-sm: 6px;
+  --r-md: 14px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+  --hair: 1px;
+
+  /* ---- motion ---- */
+  --t-fast: 160ms;
+  --t-base: 320ms;
+  --t-slow: 700ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 1ms;
+    --t-base: 1ms;
+    --t-slow: 1ms;
+  }
+}

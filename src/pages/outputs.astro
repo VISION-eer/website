@@ -1,0 +1,454 @@
+---
+import Base from '../layouts/Base.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import Pill from '../components/Pill.astro';
+import {
+  problemTypes,
+  captureTiers,
+  outputKinds,
+  matrix,
+  recipes,
+  exportFormats,
+  formatGaps,
+} from '../data/site';
+
+const statusLabel = { yes: 'Yes', caveat: 'With a caveat', no: 'Refused' } as const;
+---
+
+<Base
+  title="Outputs"
+  description="What you can ask the pipeline for: six outputs across three capture tiers, the refusals that come with reasons, and every file format it converts to — DXF, SVG, GLB, OBJ, PLY, USD and LAZ."
+>
+  <section class="section section--head">
+    <div class="wrap">
+      <p class="label">Outputs</p>
+      <h1 class="h-display head">Ask for<br />what you need.</h1>
+      <p class="lede">
+        One capture can become six different things. What is actually possible depends on how the
+        capture was made &mdash; and when something is not possible, the answer is a refusal with
+        a reason, never a worse result handed over quietly.
+      </p>
+      <div class="head__links">
+        <ArrowLink href="#matrix" label="The capability matrix" />
+        <ArrowLink href="#formats" label="File formats out" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROBLEMS ===================== -->
+  <section id="problems" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label">Problems</p>
+          <h2 class="h2">What it is for</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          The pipeline was built around rooms, and it shows. Some of these are solved, some
+          partly, and one is the whole reason the drone exists.
+        </p>
+      </div>
+
+      <ul class="probs">
+        {problemTypes.map((p) => (
+          <li class="prob reveal">
+            <div class="prob__top">
+              <h3 class="prob__t">{p.title}</h3>
+              {p.built === 'built' && <Pill label="Built" selected />}
+              {p.built === 'partial' && <Pill label="Partly" dot />}
+              {p.built === 'not built' && <Pill label="Not built" />}
+            </div>
+            <p class="prob__b">{p.body}</p>
+            <p class="prob__o"><span class="label">Gives you</span>{p.outputs}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== MATRIX ===================== -->
+  <section id="matrix" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label label--accent">n &times; n</p>
+          <h2 class="h2">Three kinds of capture,<br />six kinds of output</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          A planner reads what you asked for and what the capture can support, then names the
+          exact stages to run. Where the two cannot meet, it refuses and says why. It never
+          lowers an accuracy setting to fit a budget.
+        </p>
+      </div>
+
+      <!-- tiers -->
+      <ul class="tiers reveal">
+        {captureTiers.map((t) => (
+          <li class="tier">
+            <div class="tier__top">
+              <span class="mono tier__id">{t.id}</span>
+              <h3 class="tier__t">{t.what}</h3>
+            </div>
+            <p class="tier__n">{t.note}</p>
+            <p class="mono tier__s">{t.speed}</p>
+          </li>
+        ))}
+      </ul>
+
+      <!-- the grid -->
+      <div class="mx reveal">
+        <div class="mx__scroll">
+          <table class="mx__table">
+            <caption class="sr-only">
+              Which outputs are available for each capture tier
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col"><span class="label">Output</span></th>
+                {captureTiers.map((t) => (
+                  <th scope="col">
+                    <span class="label">{t.label}</span>
+                    <span class="mx__th-sub">{t.what}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {outputKinds.map((o) => (
+                <tr>
+                  <th scope="row">
+                    <span class="mx__out">{o.label}</span>
+                    <span class="mx__out-sub">{o.what}</span>
+                  </th>
+                  {captureTiers.map((t) => {
+                    const cell = matrix[t.id]![o.id]!;
+                    return (
+                      <td class={`mx__cell is-${cell.s}`}>
+                        <span class="mx__mark" aria-hidden="true">
+                          {cell.s === 'yes' ? '●' : cell.s === 'caveat' ? '◐' : '×'}
+                        </span>
+                        <span class="sr-only">{statusLabel[cell.s]}.</span>
+                        {cell.note && <span class="mx__note">{cell.note}</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="mx__key">
+          <span><i class="k k--yes" aria-hidden="true"></i>Available</span>
+          <span><i class="k k--caveat" aria-hidden="true"></i>Available, with a stated caveat</span>
+          <span><i class="k k--no" aria-hidden="true"></i>Refused, with the reason</span>
+        </p>
+      </div>
+
+      <div class="panel rec reveal">
+        <p class="label">Named plans</p>
+        <h3 class="h-heavy rec__t">Six <em>recipes</em></h3>
+        <ul class="rec__list">
+          {recipes.map(([name, what]) => (
+            <li>
+              <span class="mono rec__n">{name}</span>
+              <span class="rec__w">{what}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="col-text rec__note">
+          Each plan comes back with its stages, an estimated runtime, a memory ceiling and any
+          warnings. The estimates are scaled from measured runs on an eight-core CPU and are
+          labelled as estimates, <strong>not guarantees</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FORMATS ===================== -->
+  <section id="formats" class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label">Converters</p>
+          <h2 class="h2">What comes out as a file</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          One export command writes every applicable file from a verified capture. An export that
+          cannot be made is reported with its reason &mdash; it never writes an empty file and
+          calls it done.
+        </p>
+      </div>
+
+      {exportFormats.map((g) => (
+        <div class="fgroup reveal">
+          <h3 class="fgroup__t">{g.group}</h3>
+          <ul class="fmts">
+            {g.items.map((f) => (
+              <li class="fmt">
+                <span class="fmt__name mono">{f.fmt}</span>
+                <span class="fmt__detail">{f.detail}</span>
+                <span class="fmt__use">{f.use}</span>
+                <span class={`fmt__status is-${f.status.replace(/\s+/g, '-')}`}>{f.status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===================== GAPS ===================== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="label label--accent">Not available</p>
+          <h2 class="h2">Where the conversion stops</h2>
+        </div>
+        <p class="col-text sec-head__note">
+          Worth being exact about, because these are the ones people assume are included.
+        </p>
+      </div>
+
+      <ul class="gaps">
+        {formatGaps.map(([t, b], i) => (
+          <li class="gap reveal">
+            <span class="mono gap__n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="gap__t">{t}</h3>
+              <p class="gap__b">{b}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="panel cta reveal">
+        <div>
+          <h2 class="h-heavy">Refusals are a <em>feature</em></h2>
+          <p class="col-text cta__text">
+            A floor plan built on a capture with no gravity would look perfectly convincing and be
+            wrong. Saying no, with the reason and the fix, is the more useful answer.
+          </p>
+          <div class="cta__links">
+            <ArrowLink href="/#demo" label="See a real result" onDark />
+            <ArrowLink href="/roadmap" label="The drone" onDark />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { margin-block: var(--s-4) var(--s-6); }
+  .lede {
+    max-width: 38rem;
+    font-size: 1.0625rem;
+    font-weight: var(--w-light);
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .head__links { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-6); }
+
+  .sec-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-7); }
+  @media (min-width: 60rem) {
+    .sec-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: var(--s-7); }
+  }
+  .sec-head__note { font-size: var(--fs-small); }
+
+  /* ---- problems ---- */
+  .probs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: var(--s-4);
+  }
+  .prob {
+    background: var(--card);
+    border-radius: var(--r-lg);
+    padding: var(--s-5);
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .prob__top { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+  .prob__t {
+    font-size: 1.0625rem;
+    font-weight: var(--w-normal);
+    letter-spacing: var(--ls-tight);
+    margin-right: auto;
+  }
+  .prob__b { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+  .prob__o {
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    padding-top: var(--s-3);
+    border-top: var(--hair) solid var(--gray-100);
+  }
+  .prob__o :global(.label) { display: block; margin-bottom: var(--s-1); }
+
+  /* ---- tiers ---- */
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--s-4);
+    margin-bottom: var(--s-7);
+  }
+  .tier {
+    border-top: 2px solid var(--ink);
+    padding-top: var(--s-3);
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  .tier__top { display: flex; align-items: baseline; gap: var(--s-3); }
+  .tier__id { color: var(--accent); font-size: var(--fs-body); }
+  .tier__t { font-size: var(--fs-body); font-weight: var(--w-medium); letter-spacing: var(--ls-tight); }
+  .tier__n { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+  .tier__s { color: var(--text-mute); }
+
+  /* ---- matrix ---- */
+  .mx__scroll { overflow-x: auto; }
+  .mx__table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .mx__table th,
+  .mx__table td {
+    padding: var(--s-4) var(--s-3);
+    border-bottom: var(--hair) solid var(--rule);
+    vertical-align: top;
+  }
+  .mx__table thead th { border-bottom: var(--hair) solid var(--ink); }
+  .mx__th-sub {
+    display: block;
+    margin-top: var(--s-1);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    text-transform: none;
+    letter-spacing: 0;
+    max-width: 11rem;
+  }
+  .mx__out { display: block; font-weight: var(--w-medium); letter-spacing: var(--ls-tight); }
+  .mx__out-sub {
+    display: block;
+    margin-top: var(--s-1);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    max-width: 13rem;
+  }
+  .mx__cell { width: 20%; }
+  .mx__mark { font-size: 1rem; line-height: 1; display: block; }
+  .mx__cell.is-yes .mx__mark { color: var(--ink); }
+  .mx__cell.is-caveat .mx__mark { color: var(--text-mute); }
+  .mx__cell.is-no .mx__mark { color: var(--accent); }
+  .mx__note {
+    display: block;
+    margin-top: var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+    max-width: 14rem;
+  }
+  .mx__cell.is-no .mx__note { color: var(--ink); }
+
+  .mx__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5);
+    margin-top: var(--s-5);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+  .mx__key span { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .k { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .k--yes { background: var(--ink); }
+  .k--caveat { background: var(--text-mute); }
+  .k--no { background: var(--accent); }
+
+  /* ---- recipes ---- */
+  .rec { margin-top: var(--s-8); }
+  .rec__t { margin-block: var(--s-3) var(--s-5); }
+  .rec__list { display: grid; gap: 0; }
+  .rec__list li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--on-dark-line);
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+  }
+  .rec__n { color: var(--accent); min-width: 9rem; }
+  .rec__w { color: var(--on-dark-dim); }
+  .rec__note { margin-top: var(--s-5); max-width: 40rem; }
+
+  /* ---- formats ---- */
+  .fgroup { margin-bottom: var(--s-7); }
+  .fgroup__t {
+    font-size: var(--fs-body);
+    font-weight: var(--w-medium);
+    letter-spacing: var(--ls-tight);
+    padding-bottom: var(--s-3);
+    border-bottom: 2px solid var(--ink);
+  }
+  .fmts { display: grid; }
+  .fmt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  @media (min-width: 60rem) {
+    .fmt {
+      grid-template-columns: 7rem minmax(0, 1.5fr) minmax(0, 1fr) 8rem;
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+  }
+  .fmt__name { color: var(--ink); font-size: var(--fs-body); }
+  .fmt__detail { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-dim); }
+  .fmt__use { font-size: var(--fs-small); font-weight: var(--w-light); color: var(--text-mute); }
+  .fmt__status {
+    justify-self: start;
+    font-size: var(--fs-tiny);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-mute);
+  }
+  .fmt__status.is-built { color: var(--ink); }
+  .fmt__status.is-needs-CUDA,
+  .fmt__status.is-one-step-away,
+  .fmt__status.is-external-step { color: var(--accent); }
+
+  /* ---- gaps ---- */
+  .gaps { border-top: var(--hair) solid var(--rule); }
+  .gap {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .gap__n { color: var(--accent); padding-top: 0.35em; }
+  .gap__t { font-size: 1.0625rem; font-weight: var(--w-normal); letter-spacing: var(--ls-tight); }
+  .gap__b {
+    margin-top: var(--s-2);
+    max-width: 44rem;
+    font-size: var(--fs-small);
+    font-weight: var(--w-light);
+    color: var(--text-dim);
+  }
+
+  .cta__text { margin-top: var(--s-4); max-width: 34rem; }
+  .cta__links { display: flex; flex-wrap: wrap; gap: var(--s-5); margin-top: var(--s-5); }
+</style>

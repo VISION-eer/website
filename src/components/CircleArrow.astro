@@ -1,0 +1,60 @@
+---
+/** Black circle with a white diagonal arrow. Used on media and expandable rows. */
+interface Props {
+  href?: string;
+  label: string;
+  size?: 'sm' | 'md';
+  onDark?: boolean;
+  /** Render as a plain span when the parent element is already the control. */
+  decorative?: boolean;
+}
+const { href, label, size = 'md', onDark = false, decorative = false } = Astro.props;
+const Tag = decorative ? 'span' : href ? 'a' : 'button';
+const attrs: Record<string, unknown> = decorative
+  ? { 'aria-hidden': 'true' }
+  : href
+    ? { href, 'aria-label': label }
+    : { type: 'button', 'aria-label': label };
+---
+
+<Tag class:list={['circ', `circ--${size}`, { 'on-dark': onDark }]} {...attrs}>
+  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.4"
+      stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</Tag>
+
+<style>
+  .circ {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    border: var(--hair) solid var(--gray-300);
+    color: var(--ink);
+    background: transparent;
+    flex: none;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .circ--md { width: 44px; height: 44px; }
+  .circ--sm { width: 32px; height: 32px; }
+  .circ svg { width: 14px; height: 14px; }
+  .circ--sm svg { width: 11px; height: 11px; }
+
+  /* Hover fills the circle black. */
+  .circ:hover,
+  .circ:focus-visible,
+  :where(a, button, summary):hover > .circ,
+  :where(a, button, summary):focus-visible > .circ {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .circ.on-dark { border-color: var(--on-dark-line); color: var(--on-dark); }
+  .circ.on-dark:hover,
+  .circ.on-dark:focus-visible { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+</style>

@@ -1,0 +1,382 @@
+---
+import { viewModes, demoScan } from '../data/site';
+
+const sliders = [
+  { id: 'density', label: 'Point density', min: 10, max: 100, value: 100, unit: '%' },
+  { id: 'cut', label: 'Depth threshold', min: 0, max: 100, value: 40, unit: '%' },
+  { id: 'smoothing', label: 'Smoothing', min: 0, max: 100, value: 45, unit: '%' },
+] as const;
+
+const cameraModes = ['Orbit', 'Walkthrough', 'Handheld'] as const;
+---
+
+<div class="viewer" data-viewer>
+  <!-- corner details -->
+  <div class="viewer__corner viewer__corner--tl">
+    <svg class="cube" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.8 20.4 7.4v9.2L12 21.2 3.6 16.6V7.4Z" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M3.6 7.4 12 12l8.4-4.6M12 12v9.2" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+    </svg>
+    <span class="mono">SCAN {demoScan.id}</span>
+  </div>
+  <div class="viewer__corner viewer__corner--tr">
+    <span class="mono">{demoScan.frames} FRAMES</span>
+    <span class="mono">65 S</span>
+  </div>
+
+  <!-- left: view modes -->
+  <div class="viewer__panel viewer__panel--left">
+    <p class="label label--on-dark">View mode</p>
+    <div class="viewer__modes" role="radiogroup" aria-label="View mode">
+      {viewModes.map((m, i) => (
+        <button
+          type="button"
+          class:list={['vpill', { 'is-selected': i === 0 }]}
+          role="radio"
+          aria-checked={i === 0 ? 'true' : 'false'}
+          data-mode={m.id}
+        >{m.label}</button>
+      ))}
+    </div>
+  </div>
+
+  <!-- stage -->
+  <div class="viewer__stage">
+    <canvas data-viewer-canvas aria-label="Interactive 3D reconstruction of the demo room"></canvas>
+    <div class="viewer__status" data-viewer-status>
+      <span class="viewer__spinner" aria-hidden="true"></span>
+      <span class="mono">Loading 89,674 points</span>
+    </div>
+    <noscript>
+      <div class="viewer__status viewer__status--static">
+        <span class="mono">The interactive viewer needs JavaScript. The numbers below do not.</span>
+      </div>
+    </noscript>
+  </div>
+
+  <!-- right: controls -->
+  <div class="viewer__panel viewer__panel--right">
+    <p class="label label--on-dark">Controls</p>
+    {sliders.map((s) => (
+      <div class="vslider">
+        <label for={`v-${s.id}`}>
+          <span>{s.label}</span>
+          <output class="mono" data-out={s.id}>{s.value}{s.unit}</output>
+        </label>
+        <input
+          type="range"
+          id={`v-${s.id}`}
+          min={s.min}
+          max={s.max}
+          value={s.value}
+          data-slider={s.id}
+        />
+      </div>
+    ))}
+
+    <p class="label label--on-dark viewer__capture-label">Capture mode</p>
+    <div class="viewer__modes" role="radiogroup" aria-label="Capture mode">
+      {cameraModes.map((m, i) => (
+        <button
+          type="button"
+          class:list={['vpill', { 'is-selected': i === 0 }]}
+          role="radio"
+          aria-checked={i === 0 ? 'true' : 'false'}
+          data-camera={m.toLowerCase()}
+        >{m}</button>
+      ))}
+    </div>
+  </div>
+
+  <!-- bottom readout -->
+  <div class="viewer__readout">
+    <span class="label label--on-dark">Rotation</span>
+    <span class="viewer__angle mono" data-viewer-angle aria-live="off">0&deg;</span>
+    <span class="viewer__hint mono">Drag to orbit &middot; scroll to zoom &middot; arrow keys</span>
+  </div>
+</div>
+
+<script>
+  import type { ViewerHandle, ViewMode, CameraMode } from '../scripts/viewer';
+
+  const root = document.querySelector<HTMLElement>('[data-viewer]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-viewer-canvas]');
+  const statusEl = root?.querySelector<HTMLElement>('[data-viewer-status]');
+  const angleEl = root?.querySelector<HTMLElement>('[data-viewer-angle]');
+
+  if (root && canvas) {
+    let handle: ViewerHandle | null = null;
+    let started = false;
+
+    const boot = async () => {
+      if (started) return;
+      started = true;
+      try {
+        const { createViewer } = await import('../scripts/viewer');
+        handle = await createViewer({
+          canvas,
+          cloudUrl: '/data/cloud.bin',
+          meshUrl: '/data/mesh.glb',
+          theme: 'dark',
+          mode: 'points',
+          // Matches the initial slider positions below, so control and view agree on load.
+          cut: 0.4,
+          density: 1,
+          morph: true,
+          onReady: () => statusEl?.setAttribute('hidden', ''),
+          onAngle: (deg) => {
+            if (angleEl) angleEl.textContent = `${deg.toFixed(0)}°`;
+          },
+          onError: (msg) => {
+            if (statusEl) {
+              statusEl.removeAttribute('hidden');
+              statusEl.innerHTML = `<span class="mono">Could not load the model (${msg})</span>`;
+            }
+          },
+        });
+        wire();
+      } catch {
+        /* onError already reported it */
+      }
+    };
+
+    const wire = () => {
+      root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+            b.classList.toggle('is-selected', b === btn);
+            b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
+          });
+          handle?.setMode(btn.dataset.mode as ViewMode);
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-camera]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          root.querySelectorAll<HTMLButtonElement>('[data-camera]').forEach((b) => {
+            b.classList.toggle('is-selected', b === btn);
+            b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
+          });
+          handle?.setCameraMode(btn.dataset.camera as CameraMode);
+        });
+      });
+
+      root.querySelectorAll<HTMLInputElement>('[data-slider]').forEach((input) => {
+        const key = input.dataset.slider!;
+        const out = root.querySelector<HTMLElement>(`[data-out="${key}"]`);
+        const apply = () => {
+          const pct = Number(input.value);
+          if (out) out.textContent = `${pct}%`;
+          const f = pct / 100;
+          if (key === 'density') handle?.setDensity(f);
+          else if (key === 'cut') handle?.setCut(f);
+          else if (key === 'smoothing') handle?.setSmoothing(f);
+        };
+        input.addEventListener('input', apply);
+      });
+    };
+
+    // Only download three.js once the viewer is close to the viewport.
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            void boot();
+          }
+        },
+        { rootMargin: '300px' }
+      );
+      io.observe(root);
+    } else {
+      void boot();
+    }
+  }
+</script>
+
+<style>
+  .viewer {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    background: var(--ink);
+    color: var(--on-dark);
+    border-radius: var(--r-xl);
+    padding: var(--s-6);
+    overflow: hidden;
+  }
+
+  @media (min-width: 64rem) {
+    .viewer {
+      grid-template-columns: 13rem minmax(0, 1fr) 15rem;
+      grid-template-rows: auto;
+      gap: var(--s-6);
+      padding: var(--s-7) var(--s-6) var(--s-6);
+      align-items: start;
+    }
+  }
+
+  /* ---- corners ---- */
+  .viewer__corner {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--on-dark-dim);
+    z-index: 2;
+  }
+  .viewer__corner--tl { top: var(--s-4); left: var(--s-5); }
+  .viewer__corner--tr { top: var(--s-4); right: var(--s-5); gap: var(--s-4); }
+  .cube { width: 15px; height: 15px; color: var(--on-dark-dim); }
+  @media (max-width: 40rem) {
+    .viewer__corner { position: static; }
+    .viewer__corner--tr { justify-content: flex-start; }
+  }
+
+  /* ---- panels ---- */
+  .viewer__panel { display: grid; gap: var(--s-3); align-content: start; }
+  @media (min-width: 64rem) {
+    .viewer__panel--left { padding-top: var(--s-6); }
+    .viewer__panel--right { padding-top: var(--s-6); }
+  }
+
+  .viewer__modes { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  @media (min-width: 64rem) {
+    .viewer__panel--left .viewer__modes { flex-direction: column; align-items: flex-start; }
+  }
+
+  .vpill {
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--r-pill);
+    border: var(--hair) solid var(--on-dark-line);
+    font-size: var(--fs-tiny);
+    font-weight: var(--w-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--on-dark-dim);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease);
+  }
+  .vpill:hover { color: var(--on-dark); border-color: var(--on-dark-dim); }
+  /* Selected state is a solid pill. */
+  .vpill.is-selected {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
+
+  /* ---- stage ---- */
+  .viewer__stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    min-height: 18rem;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  @media (min-width: 64rem) {
+    .viewer__stage { aspect-ratio: 1 / 1; min-height: 26rem; }
+  }
+  .viewer__stage canvas { width: 100%; height: 100%; display: block; }
+
+  .viewer__status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--s-3);
+    color: var(--on-dark-dim);
+    pointer-events: none;
+    text-align: center;
+    padding: var(--s-5);
+  }
+  .viewer__status[hidden] { display: none; }
+  .viewer__spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--on-dark-line);
+    border-top-color: var(--accent);
+    animation: spin 900ms linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .viewer__spinner { animation-duration: 3s; }
+  }
+
+  /* ---- sliders ---- */
+  .vslider { display: grid; gap: var(--s-2); }
+  .vslider label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+    font-size: var(--fs-tiny);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--on-dark-dim);
+  }
+  .vslider output { color: var(--on-dark); }
+
+  .vslider input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .vslider input[type='range']::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--on-dark-line);
+  }
+  .vslider input[type='range']::-moz-range-track {
+    height: 1px;
+    background: var(--on-dark-line);
+  }
+  .vslider input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    margin-top: -5px;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .vslider input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .vslider input[type='range']:hover::-webkit-slider-thumb,
+  .vslider input[type='range']:focus-visible::-webkit-slider-thumb { background: var(--accent); }
+  .vslider input[type='range']:hover::-moz-range-thumb { background: var(--accent); }
+
+  .viewer__capture-label { margin-top: var(--s-3); }
+
+  /* ---- readout ---- */
+  .viewer__readout {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    flex-wrap: wrap;
+  }
+  @media (min-width: 64rem) {
+    .viewer__readout { grid-column: 2; justify-content: center; }
+  }
+  /* The live value is the one orange thing in this panel. */
+  .viewer__angle {
+    color: var(--accent);
+    font-size: var(--fs-body);
+    font-weight: var(--w-medium);
+    min-width: 3.2em;
+  }
+  .viewer__hint { color: var(--on-dark-dim); margin-left: auto; }
+  @media (max-width: 64rem) { .viewer__hint { margin-left: 0; flex-basis: 100%; } }
+</style>

@@ -1,0 +1,44 @@
+---
+/** Small rounded pill. Hairline outline by default; solid black for the selected state. */
+interface Props {
+  label: string;
+  selected?: boolean;
+  onDark?: boolean;
+  dot?: boolean;
+}
+const { label, selected = false, onDark = false, dot = false } = Astro.props;
+---
+
+<span class:list={['pill', { 'is-selected': selected, 'on-dark': onDark }]}>
+  {dot && <span class="pill__dot" aria-hidden="true"></span>}
+  {label}
+</span>
+
+<style>
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--r-pill);
+    border: var(--hair) solid var(--gray-300);
+    font-size: var(--fs-tiny);
+    font-weight: var(--w-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-dim);
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+  .pill.is-selected { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .pill.on-dark { border-color: var(--on-dark-line); color: var(--on-dark-dim); }
+  .pill.on-dark.is-selected { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+
+  .pill__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+</style>
