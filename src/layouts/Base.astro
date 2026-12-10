@@ -3,6 +3,7 @@ import '../styles/base.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
+import { baseUrl } from '../lib/url';
 
 interface Props {
   title?: string;
@@ -10,7 +11,8 @@ interface Props {
 }
 const { title, description = site.description } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com').href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://vision-eer.github.io').href;
+const ogImage = new URL(`${baseUrl}og.svg`, Astro.site ?? 'https://vision-eer.github.io').href;
 ---
 
 <!doctype html>
@@ -26,11 +28,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content="/og.svg" />
+    <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <meta name="theme-color" content="#f8f7f5" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={`${baseUrl}favicon.svg`} type="image/svg+xml" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ArrowLink from '../components/ArrowLink.astro';
 import { demoScan } from '../data/site';
+import { withBase } from '../lib/url';
 
 const stack = [
   ['Capture', 'Native iOS and Android, shared C++ core, ARKit / ARCore tracking'],
@@ -61,7 +62,7 @@ const principles = [
           <p>
             The two never share code &mdash; only the bundle format. That is deliberate: it is the
             only way to replace either half later without a rewrite, and the only way the drone on
-            the <a class="ilink" href="/roadmap">roadmap</a> can slot in without the backend
+            the <a class="ilink" href={withBase('/roadmap')}>roadmap</a> can slot in without the backend
             noticing.
           </p>
         </div>

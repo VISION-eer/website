@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../lib/url';
 /** Primary action: thin underlined text link with an arrow. No bulky filled buttons. */
 interface Props {
   href: string;
@@ -8,11 +9,12 @@ interface Props {
   external?: boolean;
 }
 const { href, label, accent = false, onDark = false, external = false } = Astro.props;
+const resolvedHref = external ? href : withBase(href);
 ---
 
 <a
   class:list={['arrow-link', { 'is-accent': accent, 'on-dark': onDark }]}
-  href={href}
+  href={resolvedHref}
   {...external ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
 >
   <span class="arrow-link__text">{label}</span>

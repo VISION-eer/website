@@ -7,11 +7,24 @@ gravity-aligned 3D room out. Static, Astro 5, no tracking, no cookies, no backen
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321
+npm run dev        # http://localhost:4321/website/  (Astro `base` prefixes local URLs too)
 npm run build      # -> dist/
-npm run preview
+npm run preview    # http://localhost:4321/website/
 npm run check      # astro check (type + template diagnostics)
 ```
+
+## Deploy (GitHub Pages)
+
+Live at **https://vision-eer.github.io/website/**. Every push to `main` runs
+`.github/workflows/deploy.yml`: it builds Astro and deploys `dist/` via GitHub Pages
+Actions (Pages source must be "GitHub Actions", not a branch — a branch source serves
+the raw repo root, which has no built `index.html`).
+
+`astro.config.mjs` sets `site: 'https://vision-eer.github.io'` and `base: '/website'`.
+Because of `base`, internal links and `public/` assets must go through `withBase()`
+in `src/lib/url.ts` — plain `/about` or `/data/...` URLs resolve against the domain
+root and 404 under the project subpath. `ArrowLink`/`CircleArrow` apply it to their
+`href` prop automatically.
 
 `npm install` may report blocked install scripts on npm 11. Astro needs two of them:
 
@@ -98,10 +111,11 @@ Textured. Rendering pauses whenever a canvas leaves the viewport.
 
 ## Before publishing
 
-- [ ] Set the real domain in `astro.config.mjs` (`site`) and uncomment the sitemap in `robots.txt`
+- [x] Set the GitHub Pages domain in `astro.config.mjs` (`site` + `base`) — move both if a
+      custom domain is added, and drop `base` then
 - [ ] Add a contact route on `/about` — no personal address is printed anywhere by default
-- [ ] Decide hosting. The related code repositories are private; Cloudflare Pages is free with
-      private repos, GitHub Pages from a private repo is believed to need a paid plan
+- [x] Hosting: GitHub Pages via Actions (see "Deploy"). Note GitHub Pages on the free plan
+      requires this repo to be public; a private repo would need a paid plan or another host
 - [ ] Re-check the drone page's regulatory paragraph against the correct jurisdiction
 
 ## Licence

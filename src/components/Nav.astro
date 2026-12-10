@@ -1,10 +1,11 @@
 ---
 import { nav } from '../data/site';
+import { withBase } from '../lib/url';
 ---
 
 <header class="nav">
   <div class="nav__inner">
-    <a class="nav__logo" href="/" aria-label="Video to Space — home">
+    <a class="nav__logo" href={withBase('/')} aria-label="Video to Space — home">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M12 2.6 21 7.4v9.2L12 21.4 3 16.6V7.4Z" fill="none" stroke="currentColor"
           stroke-width="1.1" stroke-linejoin="round" />
@@ -25,12 +26,12 @@ import { nav } from '../data/site';
     <nav class="nav__links" aria-label="Main">
       <ul>
         {nav.map((item) => (
-          <li><a href={item.href}>{item.label}</a></li>
+          <li><a href={withBase(item.href)}>{item.label}</a></li>
         ))}
       </ul>
     </nav>
 
-    <a class="nav__cta" href="/#demo">
+    <a class="nav__cta" href={withBase('/#demo')}>
       <span>View demo</span>
       <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         <path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.25"

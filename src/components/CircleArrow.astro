@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../lib/url';
 /** Black circle with a white diagonal arrow. Used on media and expandable rows. */
 interface Props {
   href?: string;
@@ -13,7 +14,7 @@ const Tag = decorative ? 'span' : href ? 'a' : 'button';
 const attrs: Record<string, unknown> = decorative
   ? { 'aria-hidden': 'true' }
   : href
-    ? { href, 'aria-label': label }
+    ? { href: withBase(href), 'aria-label': label }
     : { type: 'button', 'aria-label': label };
 ---
 

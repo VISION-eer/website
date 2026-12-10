@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import { withBase } from '../lib/url';
 ---
 
 <footer class="foot">
@@ -13,23 +14,23 @@ import { site } from '../data/site';
       <nav class="foot__col" aria-label="Sections">
         <p class="label">Sections</p>
         <ul>
-          <li><a href="/#project">Project</a></li>
-          <li><a href="/#projects">Projects</a></li>
-          <li><a href="/#how">How it works</a></li>
-          <li><a href="/#pipeline">Pipeline</a></li>
-          <li><a href="/#demo">Demo</a></li>
-          <li><a href="/#scans">Scans</a></li>
+          <li><a href={withBase('/#project')}>Project</a></li>
+          <li><a href={withBase('/#projects')}>Projects</a></li>
+          <li><a href={withBase('/#how')}>How it works</a></li>
+          <li><a href={withBase('/#pipeline')}>Pipeline</a></li>
+          <li><a href={withBase('/#demo')}>Demo</a></li>
+          <li><a href={withBase('/#scans')}>Scans</a></li>
         </ul>
       </nav>
       <nav class="foot__col" aria-label="More">
         <p class="label">More</p>
         <ul>
-          <li><a href="/outputs">Outputs &amp; formats</a></li>
-          <li><a href="/outputs#matrix">Capability matrix</a></li>
-          <li><a href="/#results">Results</a></li>
-          <li><a href="/#limits">What does not work</a></li>
-          <li><a href="/roadmap">Drone roadmap</a></li>
-          <li><a href="/about">About</a></li>
+          <li><a href={withBase('/outputs')}>Outputs &amp; formats</a></li>
+          <li><a href={withBase('/outputs#matrix')}>Capability matrix</a></li>
+          <li><a href={withBase('/#results')}>Results</a></li>
+          <li><a href={withBase('/#limits')}>What does not work</a></li>
+          <li><a href={withBase('/roadmap')}>Drone roadmap</a></li>
+          <li><a href={withBase('/about')}>About</a></li>
         </ul>
       </nav>
       <div class="foot__col">

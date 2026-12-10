@@ -98,6 +98,7 @@ const cameraModes = ['Orbit', 'Walkthrough', 'Handheld'] as const;
 
 <script>
   import type { ViewerHandle, ViewMode, CameraMode } from '../scripts/viewer';
+  import { withBase } from '../lib/url';
 
   const root = document.querySelector<HTMLElement>('[data-viewer]');
   const canvas = root?.querySelector<HTMLCanvasElement>('[data-viewer-canvas]');
@@ -115,8 +116,8 @@ const cameraModes = ['Orbit', 'Walkthrough', 'Handheld'] as const;
         const { createViewer } = await import('../scripts/viewer');
         handle = await createViewer({
           canvas,
-          cloudUrl: '/data/cloud.bin',
-          meshUrl: '/data/mesh.glb',
+          cloudUrl: withBase('/data/cloud.bin'),
+          meshUrl: withBase('/data/mesh.glb'),
           theme: 'dark',
           mode: 'points',
           // Matches the initial slider positions below, so control and view agree on load.

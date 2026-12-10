@@ -8,6 +8,7 @@ import ArrowLink from '../components/ArrowLink.astro';
 import CircleArrow from '../components/CircleArrow.astro';
 import Pill from '../components/Pill.astro';
 import { pipeline, results, limitations, demoScan, droneRoadmap, systemParts } from '../data/site';
+import { withBase } from '../lib/url';
 ---
 
 <Base>
@@ -107,7 +108,7 @@ import { pipeline, results, limitations, demoScan, droneRoadmap, systemParts } f
       <p class="projects__after reveal">
         The contract is a <strong>Scan Bundle</strong>: keyframes, poses, intrinsics and depth,
         every file hashed, the manifest written last so a truncated upload is detectable rather
-        than silently wrong. <a class="ilink" href="/outputs">What you can turn one into &rarr;</a>
+        than silently wrong. <a class="ilink" href={withBase('/outputs')}>What you can turn one into &rarr;</a>
       </p>
     </div>
   </section>
@@ -243,7 +244,7 @@ import { pipeline, results, limitations, demoScan, droneRoadmap, systemParts } f
         {Array.from({ length: 24 }, (_, i) => (
           <li class="sheet__item reveal">
             <img
-              src={`/data/frames/f${String(i).padStart(2, '0')}.jpg`}
+              src={withBase(`/data/frames/f${String(i).padStart(2, '0')}.jpg`)}
               width="320"
               height="240"
               loading="lazy"

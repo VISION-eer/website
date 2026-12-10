@@ -44,6 +44,7 @@ import { heroStats, demoScan } from '../data/site';
 </section>
 
 <script>
+  import { withBase } from '../lib/url';
   const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
   if (canvas) {
     const boot = async () => {
@@ -51,8 +52,8 @@ import { heroStats, demoScan } from '../data/site';
         const { createViewer } = await import('../scripts/viewer');
         await createViewer({
           canvas,
-          cloudUrl: '/data/cloud.bin',
-          meshUrl: '/data/mesh.glb',
+          cloudUrl: withBase('/data/cloud.bin'),
+          meshUrl: withBase('/data/mesh.glb'),
           theme: 'light',
           hero: true,
           mode: 'points',
